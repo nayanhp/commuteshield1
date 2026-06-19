@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CommuteShield — Employer Dashboard</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f1f4f8; color: #1a2535; min-height: 100vh; }
+
+/* ── TOP NAV ── */
+.topnav { background: #0D2B45; display: flex; align-items: center; justify-content: space-between; padding: 0 32px; height: 56px; }
+.topnav-logo { display: flex; align-items: center; gap: 10px; }
+.logo-mark { width: 28px; height: 28px; border-radius: 6px; background: linear-gradient(135deg, #00C9A7, #0080FF); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: white; }
+.topnav-brand { color: white; font-size: 15px; font-weight: 600; }
+.topnav-brand span { color: #00C9A7; }
+.topnav-right { display: flex; align-items: center; gap: 20px; }
+.topnav-company { color: #8fa5be; font-size: 13px; }
+.topnav-company strong { color: white; }
+.topnav-avatar { width: 32px; height: 32px; border-radius: 50%; background: #1e4a7a; display: flex; align-items: center; justify-content: center; color: #8fa5be; font-size: 13px; font-weight: 600; cursor: pointer; }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #00C9A7; animation: pulse 1.5s infinite; display: inline-block; }
+.last-updated { font-size: 11px; color: #8fa5be; display: flex; align-items: center; gap: 5px; }
+
+/* ── LAYOUT ── */
+.layout { display: flex; height: calc(100vh - 56px); }
+
+/* ── SIDEBAR ── */
+.sidebar { width: 220px; background: #0d1f33; padding: 24px 0; flex-shrink: 0; display: flex; flex-direction: column; overflow-y: auto; }
+.sidebar-section { margin-bottom: 8px; }
+.sidebar-label { color: #4a6a8a; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0 20px 8px; }
+.sidebar-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; color: #6a8aaa; font-size: 13px; cursor: pointer; border-left: 3px solid transparent; transition: all 0.15s; user-select: none; }
+.sidebar-item:hover { color: #c0d4ea; background: #132840; }
+.sidebar-item.active { color: white; background: #0D2B45; border-left-color: #00C9A7; font-weight: 500; }
+.sidebar-item .icon { font-size: 15px; width: 18px; text-align: center; }
+.sidebar-badge { margin-left: auto; background: #e53935; color: white; border-radius: 10px; padding: 1px 7px; font-size: 10px; font-weight: 700; }
+.sidebar-badge.amber { background: #f57c00; }
+.sidebar-badge.green { background: #2e7d32; }
+
+/* ── MAIN ── */
+.main { flex: 1; overflow-y: auto; }
+.screen { display: none; padding: 28px 32px; }
+.screen.active { display: block; }
+
+/* ── SHARED COMPONENTS ── */
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
+.page-title { font-size: 20px; font-weight: 700; color: #0D2B45; }
+.page-subtitle { font-size: 13px; color: #6a8aaa; margin-top: 3px; }
+.header-actions { display: flex; gap: 10px; align-items: center; }
+.btn { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; }
+.btn-secondary { background: white; color: #0D2B45; border: 1px solid #d0dce8; }
+.btn-secondary:hover { background: #f7fafd; }
+.btn-primary { background: #0D2B45; color: white; }
+.btn-primary:hover { background: #1a3d5c; }
+.btn-teal { background: #00C9A7; color: white; }
+.btn-danger { background: #fff3f3; color: #c62828; border: 1px solid #ffcdd2; }
+
+.card { background: white; border-radius: 12px; border: 1px solid #e4edf6; overflow: hidden; }
+.card-header { padding: 16px 20px; border-bottom: 1px solid #e4edf6; display: flex; align-items: center; justify-content: space-between; }
+.card-title { font-size: 14px; font-weight: 700; color: #0D2B45; }
+
+.kpi-grid { display: grid; gap: 16px; margin-bottom: 24px; }
+.kpi-grid.cols4 { grid-template-columns: repeat(4, 1fr); }
+.kpi-grid.cols3 { grid-template-columns: repeat(3, 1fr); }
+.kpi-card { background: white; border-radius: 12px; padding: 20px; border: 1px solid #e4edf6; position: relative; overflow: hidden; }
+.kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.kpi-card.green::before { background: #00C9A7; }
+.kpi-card.red::before { background: #e53935; }
+.kpi-card.amber::before { background: #f57c00; }
+.kpi-card.blue::before { background: #1565C0; }
+.kpi-card.purple::before { background: #7b1fa2; }
+.kpi-label { font-size: 11px; font-weight: 600; color: #6a8aaa; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }
+.kpi-value { font-size: 32px; font-weight: 800; color: #0D2B45; line-height: 1; }
+.kpi-sub { font-size: 12px; color: #8fa5be; margin-top: 6px; }
+.kpi-sub.red { color: #c62828; font-weight: 500; }
+.kpi-sub.green { color: #00897b; font-weight: 500; }
+.kpi-sub.amber { color: #e65100; font-weight: 500; }
+
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; padding: 10px 16px; font-size: 11px; font-weight: 700; color: #6a8aaa; text-transform: uppercase; letter-spacing: 0.05em; background: #f7fafd; border-bottom: 1px solid #e4edf6; }
+td { padding: 12px 16px; border-bottom: 1px solid #f0f4f8; font-size: 13px; vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #fafcff; }
+.employee-name { font-weight: 600; color: #0D2B45; }
+.employee-role { font-size: 11px; color: #8fa5be; margin-top: 2px; }
+
+.route-tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+.route-tag.district { background: #e8f0fe; color: #1a56db; }
+.route-tag.northern { background: #f3e8fd; color: #7c3aed; }
+.route-tag.central { background: #fef3e8; color: #c2410c; }
+.route-tag.jubilee { background: #e8f4fd; color: #0369a1; }
+.route-tag.overground { background: #fef9e8; color: #92400e; }
+.route-tag.victoria { background: #f0fdf4; color: #15803d; }
+.route-tag.circle { background: #fffde7; color: #f57f17; }
+
+.status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+.status-badge.disrupted { background: #ffebee; color: #c62828; }
+.status-badge.delayed { background: #fff8e1; color: #e65100; }
+.status-badge.on-time { background: #e8f5e9; color: #2e7d32; }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; }
+.status-dot.disrupted { background: #e53935; animation: pulse 1.5s infinite; }
+.status-dot.delayed { background: #ff8f00; }
+.status-dot.on-time { background: #43a047; }
+
+.insurance-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 10px; font-size: 10px; font-weight: 700; }
+.insurance-pill.covered { background: #e0f2f1; color: #00695c; }
+.insurance-pill.not-covered { background: #f5f5f5; color: #9e9e9e; }
+.claim-chip { font-size: 11px; font-weight: 600; color: #00897b; }
+.claim-chip.pending { color: #e65100; }
+.no-claim { font-size: 11px; color: #c0ccd8; }
+
+.two-col { display: grid; grid-template-columns: 1fr 340px; gap: 20px; }
+.right-panel { display: flex; flex-direction: column; gap: 16px; }
+
+.alert-banner { background: linear-gradient(135deg, #b71c1c, #c62828); border-radius: 12px; padding: 16px 20px; display: flex; align-items: center; gap: 16px; margin-bottom: 20px; color: white; }
+.alert-icon { font-size: 24px; }
+.alert-content { flex: 1; }
+.alert-title { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+.alert-body { font-size: 12px; opacity: 0.88; line-height: 1.5; }
+.alert-meta { text-align: right; font-size: 12px; opacity: 0.75; }
+.alert-meta strong { display: block; font-size: 20px; font-weight: 800; opacity: 1; }
+
+.tfl-row { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+.tfl-pill { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.tfl-pill.disrupted { background: #ffebee; color: #c62828; }
+.tfl-pill.minor { background: #fff8e1; color: #e65100; }
+.tfl-pill.ok { background: #e8f5e9; color: #2e7d32; }
+.tfl-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.tfl-dot.disrupted { background: #e53935; }
+.tfl-dot.minor { background: #ff8f00; }
+.tfl-dot.ok { background: #43a047; }
+.tfl-header { font-size: 12px; font-weight: 600; color: #6a8aaa; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+
+.filter-pill { padding: 4px 12px; border-radius: 16px; font-size: 11px; font-weight: 600; cursor: pointer; border: 1px solid #d0dce8; background: white; color: #6a8aaa; transition: all 0.15s; font-family: inherit; }
+.filter-pill.active { background: #0D2B45; color: white; border-color: #0D2B45; }
+.tabs-row { display: flex; gap: 0; border-bottom: 1px solid #e4edf6; }
+.tab-btn { padding: 12px 20px; font-size: 13px; font-weight: 500; color: #6a8aaa; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; border-top: none; border-left: none; border-right: none; font-family: inherit; }
+.tab-btn.active { color: #0D2B45; border-bottom-color: #00C9A7; font-weight: 600; }
+
+.timeline { padding: 16px 20px; }
+.timeline-item { display: flex; gap: 12px; margin-bottom: 16px; }
+.timeline-item:last-child { margin-bottom: 0; }
+.tl-dot-col { display: flex; flex-direction: column; align-items: center; }
+.tl-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 3px; flex-shrink: 0; }
+.tl-dot.red { background: #e53935; }
+.tl-dot.amber { background: #ff8f00; }
+.tl-dot.green { background: #43a047; }
+.tl-line { flex: 1; width: 2px; background: #e4edf6; margin: 4px 0; min-height: 16px; }
+.tl-time { font-size: 11px; color: #8fa5be; margin-bottom: 2px; }
+.tl-text { font-size: 12px; color: #1a2535; font-weight: 500; }
+.tl-sub { font-size: 11px; color: #8fa5be; margin-top: 2px; }
+
+.claim-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-bottom: 1px solid #f0f4f8; }
+.claim-row:last-child { border-bottom: none; }
+.claim-name { font-size: 13px; font-weight: 600; color: #0D2B45; }
+.claim-route { font-size: 11px; color: #8fa5be; margin-top: 2px; }
+.claim-amount { font-size: 13px; font-weight: 700; color: #00897b; }
+.claim-status-text { font-size: 10px; color: #8fa5be; text-align: right; margin-top: 2px; }
+
+.insight-bar { background: linear-gradient(135deg, #0D2B45, #0d4a4a); border-radius: 12px; padding: 14px 20px; margin-top: 20px; display: flex; align-items: center; gap: 14px; }
+.insight-bar .icon { font-size: 20px; }
+.insight-bar .text { font-size: 12px; color: #a0c4d8; line-height: 1.5; }
+.insight-bar .text strong { color: white; }
+
+/* ── SEARCH BAR ── */
+.search-row { display: flex; gap: 10px; margin-bottom: 20px; align-items: center; }
+.search-input { flex: 1; padding: 9px 14px 9px 36px; border: 1px solid #d0dce8; border-radius: 8px; font-size: 13px; color: #1a2535; background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238fa5be' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 12px center; outline: none; font-family: inherit; }
+.search-input:focus { border-color: #00C9A7; }
+.select-filter { padding: 9px 12px; border: 1px solid #d0dce8; border-radius: 8px; font-size: 13px; color: #1a2535; background: white; outline: none; cursor: pointer; font-family: inherit; }
+
+/* ── PROGRESS BAR ── */
+.progress-bar { height: 8px; background: #e4edf6; border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 4px; }
+.progress-fill.green { background: #00C9A7; }
+.progress-fill.amber { background: #f57c00; }
+.progress-fill.red { background: #e53935; }
+
+/* ── OPT-IN STATUS ── */
+.optin-hero { background: linear-gradient(135deg, #0D2B45, #0d3b6e); border-radius: 12px; padding: 24px; margin-bottom: 20px; display: flex; gap: 32px; align-items: center; }
+.optin-donut { position: relative; width: 100px; height: 100px; flex-shrink: 0; }
+.optin-donut svg { transform: rotate(-90deg); }
+.optin-donut-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.optin-donut-pct { font-size: 22px; font-weight: 800; color: white; line-height: 1; }
+.optin-donut-sub { font-size: 10px; color: rgba(255,255,255,0.5); }
+.optin-stats { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.optin-stat { background: rgba(255,255,255,0.07); border-radius: 10px; padding: 14px; }
+.optin-stat-value { font-size: 24px; font-weight: 800; color: white; }
+.optin-stat-label { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 3px; }
+
+/* ── CARDS ISSUED ── */
+.card-grid-issued { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+
+/* ── SETTINGS ── */
+.settings-section { margin-bottom: 24px; }
+.settings-section-title { font-size: 13px; font-weight: 700; color: #0D2B45; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e4edf6; }
+.settings-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid #f0f4f8; }
+.settings-row:last-child { border-bottom: none; }
+.settings-label { font-size: 13px; font-weight: 500; color: #0D2B45; }
+.settings-sub { font-size: 11px; color: #8fa5be; margin-top: 2px; }
+.toggle { width: 40px; height: 22px; border-radius: 11px; background: #e4edf6; cursor: pointer; position: relative; transition: background 0.2s; flex-shrink: 0; }
+.toggle.on { background: #00C9A7; }
+.toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: white; transition: left 0.2s; }
+.toggle.on::after { left: 21px; }
+.settings-input { padding: 8px 12px; border: 1px solid #d0dce8; border-radius: 8px; font-size: 13px; color: #1a2535; background: white; outline: none; font-family: inherit; width: 200px; }
+.settings-select { padding: 8px 12px; border: 1px solid #d0dce8; border-radius: 8px; font-size: 13px; color: #1a2535; background: white; outline: none; font-family: inherit; cursor: pointer; }
+
+/* ── REPORTS ── */
+.report-card { background: white; border-radius: 12px; border: 1px solid #e4edf6; padding: 20px; display: flex; gap: 16px; align-items: flex-start; margin-bottom: 12px; }
+.report-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.report-icon.blue { background: #e3f2fd; }
+.report-icon.green { background: #e8f5e9; }
+.report-icon.amber { background: #fff8e1; }
+.report-icon.purple { background: #f3e5f5; }
+.report-title { font-size: 14px; font-weight: 700; color: #0D2B45; margin-bottom: 3px; }
+.report-desc { font-size: 12px; color: #8fa5be; line-height: 1.4; }
+.report-meta { font-size: 11px; color: #00C9A7; margin-top: 6px; font-weight: 500; }
+
+/* ── ANALYTICS CHARTS ── */
+.chart-container { padding: 20px; }
+.chart-label-row { display: flex; justify-content: space-between; font-size: 11px; color: #8fa5be; margin-top: 8px; }
+.chart-title-sm { font-size: 12px; font-weight: 600; color: #6a8aaa; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+.analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.chart-legend { display: flex; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #6a8aaa; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* ── MODAL / TOAST ── */
+.toast { position: fixed; bottom: 24px; right: 24px; background: #0D2B45; color: white; padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 500; box-shadow: 0 4px 20px rgba(0,0,0,0.2); display: none; z-index: 999; animation: fadeIn 0.3s; }
+.toast.show { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── BADGE ── */
+.badge { display: inline-flex; padding: 3px 8px; border-radius: 8px; font-size: 10px; font-weight: 700; }
+.badge.paid { background: #e0f2f1; color: #00695c; }
+.badge.processing { background: #fff8e1; color: #e65100; }
+.badge.active { background: #e8f5e9; color: #2e7d32; }
+.badge.pending { background: #f5f5f5; color: #9e9e9e; }
+.badge.inactive { background: #fce4e4; color: #c62828; }
+
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+.eta-chip { font-size: 12px; font-weight: 600; color: #0D2B45; }
+.eta-chip.late { color: #c62828; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="topnav-logo">
+    <div class="logo-mark">CS</div>
+    <span class="topnav-brand">Commute<span>Shield</span> <span style="color:#4a6a8a;font-weight:400;font-size:13px">for Business</span></span>
+  </div>
+  <div class="topnav-right">
+    <div class="topnav-company">Company: <strong>Barclays UK Operations</strong></div>
+    <div class="last-updated"><div class="live-dot"></div> Live · Updated 08:47</div>
+    <div class="topnav-avatar">JW</div>
+  </div>
+</nav>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Overview</div>
+    <div class="sidebar-item active" data-screen="disruptions"><span class="icon">🗺️</span> Today's Disruptions <span class="sidebar-badge">7</span></div>
+    <div class="sidebar-item" data-screen="employees"><span class="icon">👥</span> All Employees</div>
+    <div class="sidebar-item" data-screen="analytics"><span class="icon">📊</span> Analytics</div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Insurance</div>
+    <div class="sidebar-item" data-screen="claims"><span class="icon">🛡️</span> Claims <span class="sidebar-badge amber">3</span></div>
+    <div class="sidebar-item" data-screen="optin"><span class="icon">📋</span> Opt-in Status</div>
+    <div class="sidebar-item" data-screen="cards"><span class="icon">💳</span> Cards Issued</div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Admin</div>
+    <div class="sidebar-item" data-screen="settings"><span class="icon">⚙️</span> Settings</div>
+    <div class="sidebar-item" data-screen="reports"><span class="icon">📄</span> Reports</div>
+  </div>
+</aside>
+
+<!-- MAIN AREA -->
+<main class="main">
+
+<!-- ═══════════════════════════════════════
+     SCREEN 1: TODAY'S DISRUPTIONS
+═══════════════════════════════════════ -->
+<div id="screen-disruptions" class="screen active">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Today's Disruption Overview</div>
+      <div class="page-subtitle">Friday 6 June 2025 · 08:47 · 312 employees on card</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="toast('CSV export coming shortly…')">⬇ Export CSV</button>
+      <button class="btn btn-secondary" onclick="toast('Summary emailed to all managers')">📧 Email summary</button>
+      <button class="btn btn-primary" onclick="toast('All 8 managers notified via email')">📣 Notify managers</button>
+    </div>
+  </div>
+
+  <div class="alert-banner">
+    <div class="alert-icon">⚠️</div>
+    <div class="alert-content">
+      <div class="alert-title">Severe disruption — District &amp; Circle lines</div>
+      <div class="alert-body">Signal failure at Aldgate East confirmed at 07:52. TfL estimates service resuming ~10:30. 7 employees on affected routes. Automatic claims triggered for 5 insured employees.</div>
+    </div>
+    <div class="alert-meta"><strong>7</strong> employees affected</div>
+  </div>
+
+  <div class="kpi-grid cols4">
+    <div class="kpi-card green"><div class="kpi-label">On Time Today</div><div class="kpi-value">298</div><div class="kpi-sub green">↑ 96% of tracked employees</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Disrupted Now</div><div class="kpi-value">7</div><div class="kpi-sub red">5 insured · 2 not covered</div></div>
+    <div class="kpi-card amber"><div class="kpi-label">Claims Triggered</div><div class="kpi-value">5</div><div class="kpi-sub">Auto-processed · avg £18</div></div>
+    <div class="kpi-card blue"><div class="kpi-label">Insurance Opt-in</div><div class="kpi-value">71%</div><div class="kpi-sub">222 of 312 employees covered</div></div>
+  </div>
+
+  <div class="tfl-header"><span>🚇</span> TfL Live Status (lines your employees use)</div>
+  <div class="tfl-row">
+    <div class="tfl-pill disrupted"><div class="tfl-dot disrupted"></div>District — Severe Delay</div>
+    <div class="tfl-pill disrupted"><div class="tfl-dot disrupted"></div>Circle — Severe Delay</div>
+    <div class="tfl-pill minor"><div class="tfl-dot minor"></div>Northern — Minor Delays</div>
+    <div class="tfl-pill ok"><div class="tfl-dot ok"></div>Jubilee — Good Service</div>
+    <div class="tfl-pill ok"><div class="tfl-dot ok"></div>Central — Good Service</div>
+    <div class="tfl-pill ok"><div class="tfl-dot ok"></div>Victoria — Good Service</div>
+    <div class="tfl-pill ok"><div class="tfl-dot ok"></div>Overground — Good Service</div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Affected Employees</div>
+        <div style="display:flex;gap:8px;">
+          <button class="filter-pill active">Disrupted (7)</button>
+          <button class="filter-pill" onclick="showScreen('employees')">All (312) →</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Employee</th><th>Route</th><th>Status</th><th>Est. Arrival</th><th>Insurance</th><th>Claim</th></tr></thead>
+        <tbody>
+          <tr><td><div class="employee-name">Sarah M.</div><div class="employee-role">Customer Operations</div></td><td><span class="route-tag district">🔵 District</span></td><td><span class="status-badge disrupted"><div class="status-dot disrupted"></div>Disrupted</span></td><td><div class="eta-chip late">~09:45 (+47 min)</div></td><td><span class="insurance-pill covered">✓ Covered</span></td><td><div class="claim-chip">£18.00 ✓</div></td></tr>
+          <tr><td><div class="employee-name">James O.</div><div class="employee-role">Risk &amp; Compliance</div></td><td><span class="route-tag district">🔵 District</span></td><td><span class="status-badge disrupted"><div class="status-dot disrupted"></div>Disrupted</span></td><td><div class="eta-chip late">~10:10 (+70 min)</div></td><td><span class="insurance-pill covered">✓ Covered</span></td><td><div class="claim-chip">£26.00 ✓</div></td></tr>
+          <tr><td><div class="employee-name">Priya K.</div><div class="employee-role">Finance</div></td><td><span class="route-tag circle">🟡 Circle</span></td><td><span class="status-badge disrupted"><div class="status-dot disrupted"></div>Disrupted</span></td><td><div class="eta-chip late">~09:55 (+55 min)</div></td><td><span class="insurance-pill covered">✓ Covered</span></td><td><div class="claim-chip">£14.00 ✓</div></td></tr>
+          <tr><td><div class="employee-name">Marcus T.</div><div class="employee-role">Technology</div></td><td><span class="route-tag district">🔵 District</span></td><td><span class="status-badge disrupted"><div class="status-dot disrupted"></div>Disrupted</span></td><td><div class="eta-chip late">~09:30 (+30 min)</div></td><td><span class="insurance-pill covered">✓ Covered</span></td><td><div class="claim-chip">£10.00 ✓</div></td></tr>
+          <tr><td><div class="employee-name">Aisha R.</div><div class="employee-role">HR Business Partner</div></td><td><span class="route-tag circle">🟡 Circle</span></td><td><span class="status-badge disrupted"><div class="status-dot disrupted"></div>Disrupted</span></td><td><div class="eta-chip late">~10:05 (+65 min)</div></td><td><span class="insurance-pill covered">✓ Covered</span></td><td><div class="claim-chip pending">£22.00 processing</div></td></tr>
+          <tr><td><div class="employee-name">Daniel W.</div><div class="employee-role">Product Management</div></td><td><span class="route-tag district">🔵 District</span></td><td><span class="status-badge disrupted"><div class="status-dot disrupted"></div>Disrupted</span></td><td><div class="eta-chip late">~09:40 (+40 min)</div></td><td><span class="insurance-pill not-covered">✗ Not covered</span></td><td><div class="no-claim">No cover</div></td></tr>
+          <tr><td><div class="employee-name">Emma L.</div><div class="employee-role">Legal</div></td><td><span class="route-tag northern">🟣 Northern</span></td><td><span class="status-badge delayed"><div class="status-dot delayed"></div>Minor delay</span></td><td><div class="eta-chip late">~09:15 (+15 min)</div></td><td><span class="insurance-pill not-covered">✗ Not covered</span></td><td><div class="no-claim">No cover</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="right-panel">
+      <div class="card">
+        <div class="card-header"><div class="card-title">🛡️ Claims Today</div><div style="font-size:12px;color:#00897b;font-weight:600;">5 auto-triggered</div></div>
+        <div>
+          <div class="claim-row"><div><div class="claim-name">Sarah M.</div><div class="claim-route">District · Ealing → Canary Wharf</div></div><div style="text-align:right"><div class="claim-amount">£18.00</div><div class="claim-status-text">✓ Paid</div></div></div>
+          <div class="claim-row"><div><div class="claim-name">James O.</div><div class="claim-route">District · Wimbledon → Bank</div></div><div style="text-align:right"><div class="claim-amount">£26.00</div><div class="claim-status-text">✓ Paid</div></div></div>
+          <div class="claim-row"><div><div class="claim-name">Priya K.</div><div class="claim-route">Circle · Paddington → Monument</div></div><div style="text-align:right"><div class="claim-amount">£14.00</div><div class="claim-status-text">✓ Paid</div></div></div>
+          <div class="claim-row"><div><div class="claim-name">Marcus T.</div><div class="claim-route">District · Richmond → Aldgate</div></div><div style="text-align:right"><div class="claim-amount">£10.00</div><div class="claim-status-text">✓ Paid</div></div></div>
+          <div class="claim-row"><div><div class="claim-name">Aisha R.</div><div class="claim-route">Circle · Westbourne Park → City</div></div><div style="text-align:right"><div class="claim-amount">£22.00</div><div class="claim-status-text" style="color:#e65100;">⏳ Processing</div></div></div>
+          <div style="padding:12px 20px;background:#f7fafd;display:flex;justify-content:space-between;align-items:center;"><span style="font-size:12px;color:#6a8aaa;font-weight:600;">Total paid today</span><span style="font-size:15px;font-weight:800;color:#00897b;">£90.00</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">📍 Disruption Timeline</div></div>
+        <div class="timeline">
+          <div class="timeline-item"><div class="tl-dot-col"><div class="tl-dot red"></div><div class="tl-line"></div></div><div><div class="tl-time">07:52</div><div class="tl-text">Signal failure — Aldgate East</div><div class="tl-sub">District &amp; Circle suspended</div></div></div>
+          <div class="timeline-item"><div class="tl-dot-col"><div class="tl-dot red"></div><div class="tl-line"></div></div><div><div class="tl-time">08:01</div><div class="tl-text">5 employee tap records verified</div><div class="tl-sub">Claims auto-triggered</div></div></div>
+          <div class="timeline-item"><div class="tl-dot-col"><div class="tl-dot amber"></div><div class="tl-line"></div></div><div><div class="tl-time">08:15</div><div class="tl-text">4 of 5 claims paid</div><div class="tl-sub">Aisha R. — expected 09:00</div></div></div>
+          <div class="timeline-item"><div class="tl-dot-col"><div class="tl-dot amber"></div></div><div><div class="tl-time">~10:30</div><div class="tl-text">TfL estimate: service restores</div><div class="tl-sub">Plan contingencies now</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight-bar">
+    <div class="icon">💡</div>
+    <div class="text"><strong>2 employees are disrupted but not insured</strong> — Daniel W. and Emma L. have not opted in. <span style="color:#00C9A7;cursor:pointer;" onclick="showScreen('optin')">View opt-in status →</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 2: ALL EMPLOYEES
+═══════════════════════════════════════ -->
+<div id="screen-employees" class="screen">
+  <div class="page-header">
+    <div>
+      <div class="page-title">All Employees</div>
+      <div class="page-subtitle">312 employees on CommuteShield card · 222 insured</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="toast('CSV exported')">⬇ Export</button>
+      <button class="btn btn-primary" onclick="toast('Invite email sent to all unregistered employees')">+ Invite employees</button>
+    </div>
+  </div>
+
+  <div class="search-row">
+    <input class="search-input" placeholder="Search by name, department or route…" oninput="filterEmployees(this.value)">
+    <select class="select-filter" onchange="filterEmployees()">
+      <option>All departments</option>
+      <option>Technology</option>
+      <option>Finance</option>
+      <option>Risk &amp; Compliance</option>
+      <option>HR</option>
+      <option>Legal</option>
+      <option>Operations</option>
+    </select>
+    <select class="select-filter">
+      <option>All lines</option>
+      <option>District</option>
+      <option>Northern</option>
+      <option>Circle</option>
+      <option>Jubilee</option>
+      <option>Central</option>
+      <option>Victoria</option>
+    </select>
+    <select class="select-filter">
+      <option>All insurance</option>
+      <option>Insured</option>
+      <option>Not insured</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Employee Roster</div>
+      <div style="font-size:12px;color:#6a8aaa;">Showing 15 of 312</div>
+    </div>
+    <table id="employeeRoster">
+      <thead><tr><th>Employee</th><th>Department</th><th>Home Station</th><th>Line</th><th>Insurance</th><th>Plan</th><th>Card Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        <tr><td><div class="employee-name">Sarah Mensah</div><div class="employee-role">sarah.m@barclays.com</div></td><td>Customer Ops</td><td>Ealing Broadway</td><td><span class="route-tag district">District</span></td><td><span class="insurance-pill covered">✓ Covered</span></td><td style="font-size:12px;color:#0D2B45;font-weight:500;">Silver · £18 cap</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="toast('Profile opened: Sarah Mensah')">View</button></td></tr>
+        <tr><td><div class="employee-name">James Okafor</div><div class="employee-role">james.o@barclays.com</div></td><td>Risk &amp; Compliance</td><td>Wimbledon</td><td><span class="route-tag district">District</span></td><td><span class="insurance-pill covered">✓ Covered</span></td><td style="font-size:12px;color:#0D2B45;font-weight:500;">Gold · £26 cap</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="toast('Profile opened: James Okafor')">View</button></td></tr>
+        <tr><td><div class="employee-name">Priya Kapoor</div><div class="employee-role">priya.k@barclays.com</div></td><td>Finance</td><td>Paddington</td><td><span class="route-tag circle">Circle</span></td><td><span class="insurance-pill covered">✓ Covered</span></td><td style="font-size:12px;color:#0D2B45;font-weight:500;">Silver · £14 cap</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="toast('Profile opened: Priya Kapoor')">View</button></td></tr>
+        <tr><td><div class="employee-name">Marcus Thompson</div><div class="employee-role">marcus.t@barclays.com</div></td><td>Technology</td><td>Richmond</td><td><span class="route-tag district">District</span></td><td><span class="insurance-pill covered">✓ Covered</span></td><td style="font-size:12px;color:#0D2B45;font-weight:500;">Silver · £10 cap</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="toast('Profile opened: Marcus Thompson')">View</button></td></tr>
+        <tr><td><div class="employee-name">Aisha Rahman</div><div class="employee-role">aisha.r@barclays.com</div></td><td>HR</td><td>Westbourne Park</td><td><span class="route-tag circle">Circle</span></td><td><span class="insurance-pill covered">✓ Covered</span></td><td style="font-size:12px;color:#0D2B45;font-weight:500;">Gold · £22 cap</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="toast('Profile opened: Aisha Rahman')">View</button></td></tr>
+        <tr style="background:#fffbf5;"><td><div class="employee-name">Daniel Wright</div><div class="employee-role">daniel.w@barclays.com</div></td><td>Product</td><td>Ealing Common</td><td><span class="route-tag district">District</span></td><td><span class="insurance-pill not-covered">✗ Not covered</span></td><td style="font-size:12px;color:#9e9e9e;">—</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="padding:5px 10px;font-size:12px;color:#e65100;" onclick="toast('Opt-in reminder sent to Daniel Wright')">Nudge</button></td></tr>
+        <tr style="background:#fffbf5;"><td><div class="employee-name">Emma Lewis</div><div class="employee-role">emma.l@barclays.com</div></td><td>Legal</td><td>Angel</td><td><span class="route-tag northern">Northern</span></td><td><span class="insurance-pill not-covered">✗ Not covered</span></td><td style="font-size:12px;color:#9e9e9e;">—</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="padding:5px 10px;font-size:12px;color:#e65100;" onclick="toast('Opt-in reminder sent to Emma Lewis')">Nudge</button></td></tr>
+        <tr><td><div class="employee-name">Kwame Asante</div><div class="employee-role">kwame.a@barclays.com</div></td><td>Technology</td><td>Brixton</td><td><span class="route-tag victoria">Victoria</span></td><td><span class="insurance-pill covered">✓ Covered</span></td><td style="font-size:12px;color:#0D2B45;font-weight:500;">Bronze · £8 cap</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="toast('Profile opened: Kwame Asante')">View</button></td></tr>
+        <tr><td><div class="employee-name">Fatima Al-Hassan</div><div class="employee-role">fatima.a@barclays.com</div></td><td>Finance</td><td>Canary Wharf</td><td><span class="route-tag jubilee">Jubilee</span></td><td><span class="insurance-pill covered">✓ Covered</span></td><td style="font-size:12px;color:#0D2B45;font-weight:500;">Bronze · £8 cap</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="toast('Profile opened: Fatima Al-Hassan')">View</button></td></tr>
+        <tr><td><div class="employee-name">Rajesh Patel</div><div class="employee-role">rajesh.p@barclays.com</div></td><td>Risk &amp; Compliance</td><td>Wembley Park</td><td><span class="route-tag jubilee">Jubilee</span></td><td><span class="insurance-pill covered">✓ Covered</span></td><td style="font-size:12px;color:#0D2B45;font-weight:500;">Silver · £12 cap</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="toast('Profile opened: Rajesh Patel')">View</button></td></tr>
+        <tr style="background:#fffbf5;"><td><div class="employee-name">Sophie Clarke</div><div class="employee-role">sophie.c@barclays.com</div></td><td>Operations</td><td>Stratford</td><td><span class="route-tag central">Central</span></td><td><span class="insurance-pill not-covered">✗ Not covered</span></td><td style="font-size:12px;color:#9e9e9e;">—</td><td><span class="badge pending">Pending</span></td><td><button class="btn btn-secondary" style="padding:5px 10px;font-size:12px;color:#e65100;" onclick="toast('Opt-in reminder sent to Sophie Clarke')">Nudge</button></td></tr>
+        <tr><td><div class="employee-name">Tariq Mohammed</div><div class="employee-role">tariq.m@barclays.com</div></td><td>Technology</td><td>Bethnal Green</td><td><span class="route-tag central">Central</span></td><td><span class="insurance-pill covered">✓ Covered</span></td><td style="font-size:12px;color:#0D2B45;font-weight:500;">Bronze · £8 cap</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="toast('Profile opened: Tariq Mohammed')">View</button></td></tr>
+        <tr><td><div class="employee-name">Yemi Osei</div><div class="employee-role">yemi.o@barclays.com</div></td><td>HR</td><td>Highbury &amp; Islington</td><td><span class="route-tag overground">Overground</span></td><td><span class="insurance-pill covered">✓ Covered</span></td><td style="font-size:12px;color:#0D2B45;font-weight:500;">Silver · £14 cap</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="toast('Profile opened: Yemi Osei')">View</button></td></tr>
+        <tr><td><div class="employee-name">Claire Bennett</div><div class="employee-role">claire.b@barclays.com</div></td><td>Legal</td><td>Clapham South</td><td><span class="route-tag northern">Northern</span></td><td><span class="insurance-pill covered">✓ Covered</span></td><td style="font-size:12px;color:#0D2B45;font-weight:500;">Silver · £16 cap</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="toast('Profile opened: Claire Bennett')">View</button></td></tr>
+        <tr><td><div class="employee-name">Dimitri Alexandrou</div><div class="employee-role">dimitri.a@barclays.com</div></td><td>Finance</td><td>Green Park</td><td><span class="route-tag jubilee">Jubilee</span></td><td><span class="insurance-pill covered">✓ Covered</span></td><td style="font-size:12px;color:#0D2B45;font-weight:500;">Bronze · £8 cap</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="toast('Profile opened: Dimitri Alexandrou')">View</button></td></tr>
+      </tbody>
+    </table>
+    <div style="padding:14px 20px;background:#f7fafd;display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:12px;color:#6a8aaa;">Showing 15 of 312 employees · <span style="color:#00C9A7;cursor:pointer;">Load more</span></span>
+      <span style="font-size:12px;color:#6a8aaa;">90 uninsured employees — <span style="color:#e65100;cursor:pointer;font-weight:600;" onclick="showScreen('optin')">Send bulk reminder →</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 3: ANALYTICS
+═══════════════════════════════════════ -->
+<div id="screen-analytics" class="screen">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Analytics</div>
+      <div class="page-subtitle">Last 6 months · January – June 2025</div>
+    </div>
+    <div class="header-actions">
+      <select class="select-filter">
+        <option>Last 6 months</option><option>Last 3 months</option><option>Last 12 months</option>
+      </select>
+      <button class="btn btn-secondary" onclick="toast('Report downloaded')">⬇ Download report</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid cols4" style="margin-bottom:24px;">
+    <div class="kpi-card green"><div class="kpi-label">Total Claims Paid</div><div class="kpi-value">£1,840</div><div class="kpi-sub green">↑ +12% vs last 6mo</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Disruption Days</div><div class="kpi-value">34</div><div class="kpi-sub red">Affecting ≥1 employee</div></div>
+    <div class="kpi-card blue"><div class="kpi-label">Avg Opt-in Rate</div><div class="kpi-value">71%</div><div class="kpi-sub">↑ from 58% in Jan</div></div>
+    <div class="kpi-card amber"><div class="kpi-label">SaaS Cost/Employee</div><div class="kpi-value">£5</div><div class="kpi-sub">per seat/month · fixed</div></div>
+  </div>
+
+  <div class="analytics-grid">
+    <!-- Chart 1: Claims by month -->
+    <div class="card">
+      <div class="chart-container">
+        <div class="chart-title-sm">Monthly Claims Paid (£)</div>
+        <svg width="100%" height="160" viewBox="0 0 400 160" preserveAspectRatio="none">
+          <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00C9A7" stop-opacity="0.3"/><stop offset="100%" stop-color="#00C9A7" stop-opacity="0"/></linearGradient></defs>
+          <!-- Grid lines -->
+          <line x1="0" y1="130" x2="400" y2="130" stroke="#e4edf6" stroke-width="1"/>
+          <line x1="0" y1="97"  x2="400" y2="97"  stroke="#e4edf6" stroke-width="1" stroke-dasharray="4"/>
+          <line x1="0" y1="64"  x2="400" y2="64"  stroke="#e4edf6" stroke-width="1" stroke-dasharray="4"/>
+          <line x1="0" y1="31"  x2="400" y2="31"  stroke="#e4edf6" stroke-width="1" stroke-dasharray="4"/>
+          <!-- Area fill -->
+          <polygon points="33,108 100,90 166,118 233,72 300,54 367,18 367,130 33,130" fill="url(#g1)"/>
+          <!-- Line -->
+          <polyline points="33,108 100,90 166,118 233,72 300,54 367,18" fill="none" stroke="#00C9A7" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- Dots -->
+          <circle cx="33" cy="108" r="4" fill="#00C9A7"/>
+          <circle cx="100" cy="90" r="4" fill="#00C9A7"/>
+          <circle cx="166" cy="118" r="4" fill="#00C9A7"/>
+          <circle cx="233" cy="72" r="4" fill="#00C9A7"/>
+          <circle cx="300" cy="54" r="4" fill="#00C9A7"/>
+          <circle cx="367" cy="18" r="5" fill="#00C9A7" stroke="white" stroke-width="2"/>
+          <!-- Value labels -->
+          <text x="33" y="104" text-anchor="middle" font-size="9" fill="#6a8aaa">£210</text>
+          <text x="100" y="86" text-anchor="middle" font-size="9" fill="#6a8aaa">£280</text>
+          <text x="166" y="114" text-anchor="middle" font-size="9" fill="#6a8aaa">£180</text>
+          <text x="233" y="68" text-anchor="middle" font-size="9" fill="#6a8aaa">£350</text>
+          <text x="300" y="50" text-anchor="middle" font-size="9" fill="#6a8aaa">£420</text>
+          <text x="367" y="14" text-anchor="middle" font-size="9" fill="#00897b" font-weight="600">£400</text>
+        </svg>
+        <div class="chart-label-row"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span></div>
+      </div>
+    </div>
+
+    <!-- Chart 2: Disruptions by line -->
+    <div class="card">
+      <div class="chart-container">
+        <div class="chart-title-sm">Disruptions by Line (last 6 months)</div>
+        <svg width="100%" height="160" viewBox="0 0 400 160">
+          <!-- District -->
+          <rect x="30" y="20" width="50" height="110" rx="4" fill="#c7d7fa"/>
+          <rect x="30" y="20" width="50" height="110" rx="4" fill="#1a56db" opacity="0.8"/>
+          <text x="55" y="15" text-anchor="middle" font-size="10" fill="#1a56db" font-weight="600">34</text>
+          <!-- Northern -->
+          <rect x="110" y="60" width="50" height="70" rx="4" fill="#7c3aed" opacity="0.7"/>
+          <text x="135" y="55" text-anchor="middle" font-size="10" fill="#7c3aed" font-weight="600">21</text>
+          <!-- Circle -->
+          <rect x="190" y="75" width="50" height="55" rx="4" fill="#f57f17" opacity="0.7"/>
+          <text x="215" y="70" text-anchor="middle" font-size="10" fill="#f57f17" font-weight="600">16</text>
+          <!-- Central -->
+          <rect x="270" y="110" width="50" height="20" rx="4" fill="#c2410c" opacity="0.6"/>
+          <text x="295" y="105" text-anchor="middle" font-size="10" fill="#c2410c" font-weight="600">6</text>
+          <!-- Jubilee -->
+          <rect x="350" y="118" width="30" height="12" rx="3" fill="#0369a1" opacity="0.6"/>
+          <text x="365" y="113" text-anchor="middle" font-size="10" fill="#0369a1" font-weight="600">4</text>
+          <!-- X labels -->
+          <text x="55"  y="148" text-anchor="middle" font-size="10" fill="#8fa5be">District</text>
+          <text x="135" y="148" text-anchor="middle" font-size="10" fill="#8fa5be">Northern</text>
+          <text x="215" y="148" text-anchor="middle" font-size="10" fill="#8fa5be">Circle</text>
+          <text x="295" y="148" text-anchor="middle" font-size="10" fill="#8fa5be">Central</text>
+          <text x="365" y="148" text-anchor="middle" font-size="10" fill="#8fa5be">Jubilee</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Chart 3: Opt-in rate trend -->
+    <div class="card">
+      <div class="chart-container">
+        <div class="chart-title-sm">Insurance Opt-in Rate Trend (%)</div>
+        <svg width="100%" height="160" viewBox="0 0 400 160" preserveAspectRatio="none">
+          <defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0080FF" stop-opacity="0.2"/><stop offset="100%" stop-color="#0080FF" stop-opacity="0"/></linearGradient></defs>
+          <line x1="0" y1="130" x2="400" y2="130" stroke="#e4edf6" stroke-width="1"/>
+          <line x1="0" y1="97"  x2="400" y2="97"  stroke="#e4edf6" stroke-width="1" stroke-dasharray="4"/>
+          <line x1="0" y1="64"  x2="400" y2="64"  stroke="#e4edf6" stroke-width="1" stroke-dasharray="4"/>
+          <polygon points="33,107 100,97 166,87 233,74 300,58 367,43 367,130 33,130" fill="url(#g2)"/>
+          <polyline points="33,107 100,97 166,87 233,74 300,58 367,43" fill="none" stroke="#0080FF" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="33"  cy="107" r="4" fill="#0080FF"/>
+          <circle cx="100" cy="97"  r="4" fill="#0080FF"/>
+          <circle cx="166" cy="87"  r="4" fill="#0080FF"/>
+          <circle cx="233" cy="74"  r="4" fill="#0080FF"/>
+          <circle cx="300" cy="58"  r="4" fill="#0080FF"/>
+          <circle cx="367" cy="43"  r="5" fill="#0080FF" stroke="white" stroke-width="2"/>
+          <text x="33"  y="103" text-anchor="middle" font-size="9" fill="#6a8aaa">58%</text>
+          <text x="100" y="93"  text-anchor="middle" font-size="9" fill="#6a8aaa">61%</text>
+          <text x="166" y="83"  text-anchor="middle" font-size="9" fill="#6a8aaa">64%</text>
+          <text x="233" y="70"  text-anchor="middle" font-size="9" fill="#6a8aaa">67%</text>
+          <text x="300" y="54"  text-anchor="middle" font-size="9" fill="#6a8aaa">69%</text>
+          <text x="367" y="39"  text-anchor="middle" font-size="9" fill="#0080FF" font-weight="600">71%</text>
+        </svg>
+        <div class="chart-label-row"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span></div>
+      </div>
+    </div>
+
+    <!-- Chart 4: Cost per employee -->
+    <div class="card">
+      <div class="chart-container">
+        <div class="chart-title-sm">Monthly Spend Breakdown</div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:8px;">
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span style="color:#0D2B45;font-weight:500;">SaaS fees (employer)</span><span style="color:#0D2B45;font-weight:700;">£1,560/mo</span></div><div class="progress-bar"><div class="progress-fill green" style="width:100%"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span style="color:#0D2B45;font-weight:500;">Insurance premiums (employees)</span><span style="color:#0D2B45;font-weight:700;">£1,998/mo</span></div><div class="progress-bar"><div class="progress-fill" style="width:80%;background:#0080FF;"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span style="color:#0D2B45;font-weight:500;">Claims paid (by AXA)</span><span style="color:#0D2B45;font-weight:700;">£400/mo avg</span></div><div class="progress-bar"><div class="progress-fill red" style="width:26%;"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span style="color:#0D2B45;font-weight:500;">CS premium cut (25% to CS)</span><span style="color:#0D2B45;font-weight:700;">£500/mo</span></div><div class="progress-bar"><div class="progress-fill amber" style="width:32%;"></div></div></div>
+        </div>
+        <div style="margin-top:16px;padding:12px;background:#f7fafd;border-radius:8px;font-size:12px;color:#6a8aaa;">
+          💡 Employer pays <strong style="color:#0D2B45;">£5/seat/month</strong> total. Claims are funded by AXA — zero claims liability for Barclays.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Route risk table -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Route Risk Breakdown</div><div style="font-size:12px;color:#6a8aaa;">Based on TfL disruption history · last 6 months</div></div>
+    <table>
+      <thead><tr><th>Line</th><th>Employees</th><th>Avg Disruptions/Month</th><th>Insured on this line</th><th>Avg Claim Cap</th><th>Risk Level</th></tr></thead>
+      <tbody>
+        <tr><td><span class="route-tag district">District</span></td><td>142</td><td>5.7</td><td>108 (76%)</td><td>£17.40</td><td><span class="badge inactive">High</span></td></tr>
+        <tr><td><span class="route-tag northern">Northern</span></td><td>68</td><td>3.5</td><td>49 (72%)</td><td>£14.20</td><td><span class="badge processing">Medium</span></td></tr>
+        <tr><td><span class="route-tag circle">Circle</span></td><td>44</td><td>2.8</td><td>31 (70%)</td><td>£12.80</td><td><span class="badge processing">Medium</span></td></tr>
+        <tr><td><span class="route-tag jubilee">Jubilee</span></td><td>32</td><td>1.2</td><td>24 (75%)</td><td>£10.00</td><td><span class="badge active">Low</span></td></tr>
+        <tr><td><span class="route-tag central">Central</span></td><td>18</td><td>0.9</td><td>10 (56%)</td><td>£8.50</td><td><span class="badge active">Low</span></td></tr>
+        <tr><td><span class="route-tag victoria">Victoria</span></td><td>8</td><td>0.5</td><td>0 (0%)</td><td>—</td><td><span class="badge active">Low</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 4: CLAIMS
+═══════════════════════════════════════ -->
+<div id="screen-claims" class="screen">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Claims</div>
+      <div class="page-subtitle">All employee insurance claims · managed by AXA UK</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="toast('Claims CSV exported')">⬇ Export</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid cols4" style="margin-bottom:24px;">
+    <div class="kpi-card green"><div class="kpi-label">Paid This Month</div><div class="kpi-value">£400</div><div class="kpi-sub green">22 claims · all auto-triggered</div></div>
+    <div class="kpi-card amber"><div class="kpi-label">Processing</div><div class="kpi-value">3</div><div class="kpi-sub amber">Expected within 2 hours</div></div>
+    <div class="kpi-card blue"><div class="kpi-label">Total Paid (6mo)</div><div class="kpi-value">£1,840</div><div class="kpi-sub">Across 108 claims</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Declined</div><div class="kpi-value">0</div><div class="kpi-sub">0% decline rate</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Claims History</div>
+      <div style="display:flex;gap:8px;">
+        <button class="filter-pill active" onclick="setClaimsFilter('all',this)">All (108)</button>
+        <button class="filter-pill" onclick="setClaimsFilter('paid',this)">Paid (105)</button>
+        <button class="filter-pill" onclick="setClaimsFilter('processing',this)">Processing (3)</button>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Employee</th><th>Date &amp; Time</th><th>Route</th><th>Disruption</th><th>Amount</th><th>Status</th><th>Verified by</th></tr></thead>
+      <tbody>
+        <tr><td><div class="employee-name">Sarah Mensah</div></td><td style="font-size:12px;">6 Jun · 07:54</td><td><span class="route-tag district">District</span></td><td style="font-size:12px;">Signal failure — Aldgate East</td><td style="font-weight:700;color:#00897b;">£18.00</td><td><span class="badge paid">Paid</span></td><td style="font-size:11px;color:#6a8aaa;">TfL API + tap</td></tr>
+        <tr><td><div class="employee-name">James Okafor</div></td><td style="font-size:12px;">6 Jun · 07:56</td><td><span class="route-tag district">District</span></td><td style="font-size:12px;">Signal failure — Aldgate East</td><td style="font-weight:700;color:#00897b;">£26.00</td><td><span class="badge paid">Paid</span></td><td style="font-size:11px;color:#6a8aaa;">TfL API + tap</td></tr>
+        <tr><td><div class="employee-name">Priya Kapoor</div></td><td style="font-size:12px;">6 Jun · 08:02</td><td><span class="route-tag circle">Circle</span></td><td style="font-size:12px;">Signal failure — Aldgate East</td><td style="font-weight:700;color:#00897b;">£14.00</td><td><span class="badge paid">Paid</span></td><td style="font-size:11px;color:#6a8aaa;">TfL API + tap</td></tr>
+        <tr><td><div class="employee-name">Marcus Thompson</div></td><td style="font-size:12px;">6 Jun · 07:58</td><td><span class="route-tag district">District</span></td><td style="font-size:12px;">Signal failure — Aldgate East</td><td style="font-weight:700;color:#00897b;">£10.00</td><td><span class="badge paid">Paid</span></td><td style="font-size:11px;color:#6a8aaa;">TfL API + tap</td></tr>
+        <tr><td><div class="employee-name">Aisha Rahman</div></td><td style="font-size:12px;">6 Jun · 08:10</td><td><span class="route-tag circle">Circle</span></td><td style="font-size:12px;">Signal failure — Aldgate East</td><td style="font-weight:700;color:#e65100;">£22.00</td><td><span class="badge processing">Processing</span></td><td style="font-size:11px;color:#6a8aaa;">TfL API + tap</td></tr>
+        <tr><td><div class="employee-name">Claire Bennett</div></td><td style="font-size:12px;">14 May · 08:22</td><td><span class="route-tag northern">Northern</span></td><td style="font-size:12px;">Part suspension — Bank branch</td><td style="font-weight:700;color:#00897b;">£16.00</td><td><span class="badge paid">Paid</span></td><td style="font-size:11px;color:#6a8aaa;">TfL API + tap</td></tr>
+        <tr><td><div class="employee-name">Rajesh Patel</div></td><td style="font-size:12px;">14 May · 08:18</td><td><span class="route-tag jubilee">Jubilee</span></td><td style="font-size:12px;">Minor delay — signal</td><td style="font-weight:700;color:#00897b;">£6.00</td><td><span class="badge paid">Paid</span></td><td style="font-size:11px;color:#6a8aaa;">TfL API + tap</td></tr>
+        <tr><td><div class="employee-name">Sarah Mensah</div></td><td style="font-size:12px;">14 May · 07:51</td><td><span class="route-tag district">District</span></td><td style="font-size:12px;">Overrun works</td><td style="font-weight:700;color:#00897b;">£18.00</td><td><span class="badge paid">Paid</span></td><td style="font-size:11px;color:#6a8aaa;">TfL API + tap</td></tr>
+        <tr><td><div class="employee-name">Kwame Asante</div></td><td style="font-size:12px;">3 May · 08:45</td><td><span class="route-tag victoria">Victoria</span></td><td style="font-size:12px;">Severe delay — person on track</td><td style="font-weight:700;color:#00897b;">£8.00</td><td><span class="badge paid">Paid</span></td><td style="font-size:11px;color:#6a8aaa;">TfL API + tap</td></tr>
+        <tr><td><div class="employee-name">James Okafor</div></td><td style="font-size:12px;">3 May · 08:00</td><td><span class="route-tag district">District</span></td><td style="font-size:12px;">Track fault — Earl's Court</td><td style="font-weight:700;color:#00897b;">£26.00</td><td><span class="badge paid">Paid</span></td><td style="font-size:11px;color:#6a8aaa;">TfL API + tap</td></tr>
+      </tbody>
+    </table>
+    <div style="padding:12px 20px;background:#f7fafd;font-size:12px;color:#6a8aaa;">All claims verified automatically. No claims were manually submitted or disputed. <strong style="color:#00897b;">0% fraud rate.</strong></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 5: OPT-IN STATUS
+═══════════════════════════════════════ -->
+<div id="screen-optin" class="screen">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Insurance Opt-in Status</div>
+      <div class="page-subtitle">Track which employees are covered · send reminders to those who aren't</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="toast('Opt-in reminder sent to all 90 uninsured employees')">📩 Send bulk reminder (90)</button>
+    </div>
+  </div>
+
+  <!-- HERO DONUT + STATS -->
+  <div class="optin-hero">
+    <div class="optin-donut">
+      <svg width="100" height="100" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="12"/>
+        <circle cx="50" cy="50" r="40" fill="none" stroke="#00C9A7" stroke-width="12" stroke-dasharray="178 251" stroke-linecap="round"/>
+      </svg>
+      <div class="optin-donut-label">
+        <div class="optin-donut-pct">71%</div>
+        <div class="optin-donut-sub">opted in</div>
+      </div>
+    </div>
+    <div class="optin-stats">
+      <div class="optin-stat"><div class="optin-stat-value">222</div><div class="optin-stat-label">Insured employees</div></div>
+      <div class="optin-stat"><div class="optin-stat-value">90</div><div class="optin-stat-label">Not yet covered</div></div>
+      <div class="optin-stat"><div class="optin-stat-value">312</div><div class="optin-stat-label">Total on card</div></div>
+      <div class="optin-stat"><div class="optin-stat-value">+13%</div><div class="optin-stat-label">↑ since Jan 2025</div></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <!-- NOT INSURED -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">⚠️ Not Covered (90 employees)</div>
+        <button class="btn btn-secondary" style="font-size:12px;padding:5px 10px;" onclick="toast('Reminder sent to all 90 uninsured employees')">Send all reminders</button>
+      </div>
+      <table>
+        <thead><tr><th>Employee</th><th>Line</th><th>Risk</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td><div class="employee-name">Daniel Wright</div><div class="employee-role">Product · District line</div></td><td><span class="route-tag district">District</span></td><td><span class="badge inactive">High</span></td><td><button class="btn btn-secondary" style="font-size:12px;padding:4px 10px;color:#e65100;" onclick="toast('Reminder sent to Daniel Wright')">Nudge</button></td></tr>
+          <tr><td><div class="employee-name">Emma Lewis</div><div class="employee-role">Legal · Northern line</div></td><td><span class="route-tag northern">Northern</span></td><td><span class="badge processing">Medium</span></td><td><button class="btn btn-secondary" style="font-size:12px;padding:4px 10px;color:#e65100;" onclick="toast('Reminder sent to Emma Lewis')">Nudge</button></td></tr>
+          <tr><td><div class="employee-name">Sophie Clarke</div><div class="employee-role">Operations · Central</div></td><td><span class="route-tag central">Central</span></td><td><span class="badge active">Low</span></td><td><button class="btn btn-secondary" style="font-size:12px;padding:4px 10px;color:#e65100;" onclick="toast('Reminder sent to Sophie Clarke')">Nudge</button></td></tr>
+          <tr><td><div class="employee-name">Ahmad Hassan</div><div class="employee-role">Finance · District line</div></td><td><span class="route-tag district">District</span></td><td><span class="badge inactive">High</span></td><td><button class="btn btn-secondary" style="font-size:12px;padding:4px 10px;color:#e65100;" onclick="toast('Reminder sent to Ahmad Hassan')">Nudge</button></td></tr>
+          <tr><td><div class="employee-name">Lucy Obi</div><div class="employee-role">HR · Overground</div></td><td><span class="route-tag overground">Overground</span></td><td><span class="badge active">Low</span></td><td><button class="btn btn-secondary" style="font-size:12px;padding:4px 10px;color:#e65100;" onclick="toast('Reminder sent to Lucy Obi')">Nudge</button></td></tr>
+          <tr><td colspan="4" style="text-align:center;padding:12px;color:#8fa5be;font-size:12px;">+ 85 more employees not covered → <span style="color:#00C9A7;cursor:pointer;" onclick="toast('Full list exported')">Export full list</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- INSURED -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">✅ Covered (222 employees)</div>
+        <div style="font-size:12px;color:#00897b;font-weight:500;">All auto-claim enabled</div>
+      </div>
+      <table>
+        <thead><tr><th>Employee</th><th>Plan</th><th>Cap</th><th>Premium</th></tr></thead>
+        <tbody>
+          <tr><td><div class="employee-name">Sarah Mensah</div><div class="employee-role">Customer Ops</div></td><td><span class="badge paid">Silver</span></td><td>£18.00</td><td>£9/mo</td></tr>
+          <tr><td><div class="employee-name">James Okafor</div><div class="employee-role">Risk &amp; Compliance</div></td><td><span class="badge" style="background:#fff8e1;color:#e65100;">Gold</span></td><td>£26.00</td><td>£12/mo</td></tr>
+          <tr><td><div class="employee-name">Priya Kapoor</div><div class="employee-role">Finance</div></td><td><span class="badge paid">Silver</span></td><td>£14.00</td><td>£8/mo</td></tr>
+          <tr><td><div class="employee-name">Marcus Thompson</div><div class="employee-role">Technology</div></td><td><span class="badge paid">Silver</span></td><td>£10.00</td><td>£7/mo</td></tr>
+          <tr><td><div class="employee-name">Aisha Rahman</div><div class="employee-role">HR</div></td><td><span class="badge" style="background:#fff8e1;color:#e65100;">Gold</span></td><td>£22.00</td><td>£11/mo</td></tr>
+          <tr><td colspan="4" style="text-align:center;padding:12px;color:#8fa5be;font-size:12px;">+ 217 more employees covered → <span style="color:#00C9A7;cursor:pointer;" onclick="toast('Full list exported')">Export full list</span></td></tr>
+        </tbody>
+      </table>
+      <div style="padding:12px 20px;background:#f7fafd;">
+        <div style="font-size:12px;color:#6a8aaa;margin-bottom:8px;">Opt-in rate by department</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;"><span>Technology</span><span style="font-weight:600;">84%</span></div><div class="progress-bar"><div class="progress-fill green" style="width:84%"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;"><span>Finance</span><span style="font-weight:600;">78%</span></div><div class="progress-bar"><div class="progress-fill green" style="width:78%"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;"><span>Risk &amp; Compliance</span><span style="font-weight:600;">72%</span></div><div class="progress-bar"><div class="progress-fill green" style="width:72%"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;"><span>Legal</span><span style="font-weight:600;">61%</span></div><div class="progress-bar"><div class="progress-fill amber" style="width:61%"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;"><span>Operations</span><span style="font-weight:600;">54%</span></div><div class="progress-bar"><div class="progress-fill amber" style="width:54%"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 6: CARDS ISSUED
+═══════════════════════════════════════ -->
+<div id="screen-cards" class="screen">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Cards Issued</div>
+      <div class="page-subtitle">CommuteShield Mastercard · issued to Barclays employees</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="toast('Card order submitted for 12 new employees')">+ Order cards</button>
+      <button class="btn btn-secondary" onclick="toast('Card report exported')">⬇ Export</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid cols4" style="margin-bottom:24px;">
+    <div class="kpi-card green"><div class="kpi-label">Cards Issued</div><div class="kpi-value">312</div><div class="kpi-sub green">All activated</div></div>
+    <div class="kpi-card blue"><div class="kpi-label">Active (tapped in last 7d)</div><div class="kpi-value">287</div><div class="kpi-sub">92% active usage</div></div>
+    <div class="kpi-card amber"><div class="kpi-label">Pending Activation</div><div class="kpi-value">8</div><div class="kpi-sub amber">Issued but not tapped yet</div></div>
+    <div class="kpi-card red"><div class="kpi-label">Reported Lost/Stolen</div><div class="kpi-value">2</div><div class="kpi-sub red">Replacements ordered</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Card Register</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input class="search-input" placeholder="Search employee…" style="width:200px;">
+        <select class="select-filter"><option>All statuses</option><option>Active</option><option>Pending</option><option>Blocked</option></select>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Employee</th><th>Card Number</th><th>Issued</th><th>Last Used</th><th>Journeys</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        <tr><td><div class="employee-name">Sarah Mensah</div></td><td style="font-family:monospace;font-size:12px;">5412 •••• •••• 7834</td><td style="font-size:12px;">1 Jan 2025</td><td style="font-size:12px;">Today 07:54</td><td style="font-size:12px;font-weight:600;">142</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="font-size:12px;padding:4px 10px;" onclick="toast('Card details for Sarah Mensah')">View</button></td></tr>
+        <tr><td><div class="employee-name">James Okafor</div></td><td style="font-family:monospace;font-size:12px;">5412 •••• •••• 3291</td><td style="font-size:12px;">1 Jan 2025</td><td style="font-size:12px;">Today 07:56</td><td style="font-size:12px;font-weight:600;">138</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="font-size:12px;padding:4px 10px;" onclick="toast('Card details for James Okafor')">View</button></td></tr>
+        <tr><td><div class="employee-name">Priya Kapoor</div></td><td style="font-family:monospace;font-size:12px;">5412 •••• •••• 5543</td><td style="font-size:12px;">1 Jan 2025</td><td style="font-size:12px;">Today 08:02</td><td style="font-size:12px;font-weight:600;">127</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="font-size:12px;padding:4px 10px;" onclick="toast('Card details for Priya Kapoor')">View</button></td></tr>
+        <tr><td><div class="employee-name">Marcus Thompson</div></td><td style="font-family:monospace;font-size:12px;">5412 •••• •••• 8812</td><td style="font-size:12px;">15 Jan 2025</td><td style="font-size:12px;">Today 07:58</td><td style="font-size:12px;font-weight:600;">119</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="font-size:12px;padding:4px 10px;" onclick="toast('Card details for Marcus Thompson')">View</button></td></tr>
+        <tr><td><div class="employee-name">Daniel Wright</div></td><td style="font-family:monospace;font-size:12px;">5412 •••• •••• 2267</td><td style="font-size:12px;">1 Jan 2025</td><td style="font-size:12px;">Today 07:40</td><td style="font-size:12px;font-weight:600;">134</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="font-size:12px;padding:4px 10px;" onclick="toast('Card details for Daniel Wright')">View</button></td></tr>
+        <tr><td><div class="employee-name">Yemi Osei</div></td><td style="font-family:monospace;font-size:12px;">5412 •••• •••• 9901</td><td style="font-size:12px;">3 Mar 2025</td><td style="font-size:12px;">Yesterday</td><td style="font-size:12px;font-weight:600;">62</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="font-size:12px;padding:4px 10px;" onclick="toast('Card details for Yemi Osei')">View</button></td></tr>
+        <tr><td><div class="employee-name">Sophie Clarke</div></td><td style="font-family:monospace;font-size:12px;">5412 •••• •••• 4490</td><td style="font-size:12px;">1 Jun 2025</td><td style="font-size:12px;">Not yet</td><td style="font-size:12px;font-weight:600;">0</td><td><span class="badge pending">Pending</span></td><td><button class="btn btn-secondary" style="font-size:12px;padding:4px 10px;" onclick="toast('Activation reminder sent to Sophie Clarke')">Remind</button></td></tr>
+        <tr><td><div class="employee-name">Tariq Mohammed</div></td><td style="font-family:monospace;font-size:12px;">5412 •••• •••• 6634</td><td style="font-size:12px;">3 Feb 2025</td><td style="font-size:12px;">2 days ago</td><td style="font-size:12px;font-weight:600;">88</td><td><span class="badge active">Active</span></td><td><button class="btn btn-secondary" style="font-size:12px;padding:4px 10px;" onclick="toast('Card details for Tariq Mohammed')">View</button></td></tr>
+        <tr><td><div class="employee-name">N. Blackwood</div></td><td style="font-family:monospace;font-size:12px;">5412 •••• •••• 1177</td><td style="font-size:12px;">20 May 2025</td><td style="font-size:12px;">3 May</td><td style="font-size:12px;font-weight:600;">8</td><td><span class="badge inactive">Blocked</span></td><td><button class="btn btn-danger" style="font-size:12px;padding:4px 10px;" onclick="toast('Replacement card ordered for N. Blackwood')">Replace</button></td></tr>
+      </tbody>
+    </table>
+    <div style="padding:12px 20px;background:#f7fafd;font-size:12px;color:#6a8aaa;">8 cards pending activation · 2 cards blocked/reported lost · <span style="color:#00C9A7;cursor:pointer;">Contact Marqeta support</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 7: SETTINGS
+═══════════════════════════════════════ -->
+<div id="screen-settings" class="screen">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Settings</div>
+      <div class="page-subtitle">Company configuration &amp; preferences</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="toast('Settings saved successfully')">Save changes</button>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+    <div>
+      <!-- COMPANY SETTINGS -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header"><div class="card-title">🏢 Company Details</div></div>
+        <div style="padding:20px;">
+          <div class="settings-section">
+            <div class="settings-row"><div><div class="settings-label">Company name</div></div><input class="settings-input" value="Barclays UK Operations"></div>
+            <div class="settings-row"><div><div class="settings-label">HR contact email</div></div><input class="settings-input" value="hr-ops@barclays.com"></div>
+            <div class="settings-row"><div><div class="settings-label">Billing email</div></div><input class="settings-input" value="finance@barclays.com"></div>
+            <div class="settings-row"><div><div class="settings-label">SaaS plan</div></div><span style="font-size:13px;font-weight:600;color:#0D2B45;">Enterprise · £5/seat/mo</span></div>
+            <div class="settings-row"><div><div class="settings-label">Active seats</div></div><span style="font-size:13px;font-weight:600;color:#0D2B45;">312</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">🔔 Notifications</div></div>
+        <div style="padding:20px;">
+          <div class="settings-row"><div><div class="settings-label">Disruption alerts</div><div class="settings-sub">Email HR when ≥3 employees are disrupted simultaneously</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="settings-row"><div><div class="settings-label">Claims summary</div><div class="settings-sub">Daily digest of claims triggered and paid</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="settings-row"><div><div class="settings-label">Opt-in reminders</div><div class="settings-sub">Weekly nudge to uninsured employees on high-risk routes</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="settings-row"><div><div class="settings-label">Monthly report</div><div class="settings-sub">Auto-send disruption + claims report to Finance</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+          <div class="settings-row"><div><div class="settings-label">New card activations</div><div class="settings-sub">Notify when a new employee activates their card</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <!-- INSURANCE SETTINGS -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header"><div class="card-title">🛡️ Insurance Configuration</div></div>
+        <div style="padding:20px;">
+          <div class="settings-row"><div><div class="settings-label">Allow employee opt-in</div><div class="settings-sub">Employees can choose to join the insurance plan</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="settings-row"><div><div class="settings-label">Insurer partner</div></div><span style="font-size:13px;font-weight:600;color:#0D2B45;">AXA UK</span></div>
+          <div class="settings-row"><div><div class="settings-label">Plans available to employees</div></div>
+            <select class="settings-select"><option>Bronze, Silver, Gold</option><option>Silver, Gold only</option><option>Bronze only</option></select>
+          </div>
+          <div class="settings-row"><div><div class="settings-label">Employer subsidy</div><div class="settings-sub">Optionally contribute to employee premiums</div></div>
+            <select class="settings-select"><option>None (employee pays)</option><option>50% subsidy</option><option>100% (employer pays all)</option></select>
+          </div>
+          <div class="settings-row"><div><div class="settings-label">Auto-claim trigger</div><div class="settings-sub">Claims trigger without employee action</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+      </div>
+
+      <!-- DISRUPTION THRESHOLDS -->
+      <div class="card">
+        <div class="card-header"><div class="card-title">⚙️ Alert Thresholds</div></div>
+        <div style="padding:20px;">
+          <div class="settings-row"><div><div class="settings-label">Disruption alert threshold</div><div class="settings-sub">Alert HR when this many employees are affected</div></div><input class="settings-input" value="3" type="number" style="width:80px;"></div>
+          <div class="settings-row"><div><div class="settings-label">Minimum delay to trigger</div><div class="settings-sub">Minutes late before a claim triggers</div></div>
+            <select class="settings-select"><option>15 minutes</option><option>10 minutes</option><option>20 minutes</option><option>30 minutes</option></select>
+          </div>
+          <div class="settings-row"><div><div class="settings-label">Manager notification</div><div class="settings-sub">Automatically notify line manager when employee is disrupted</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     SCREEN 8: REPORTS
+═══════════════════════════════════════ -->
+<div id="screen-reports" class="screen">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Reports</div>
+      <div class="page-subtitle">Download or schedule reports for finance, HR, and compliance</div>
+    </div>
+    <div class="header-actions">
+      <select class="select-filter"><option>Last 30 days</option><option>Last 3 months</option><option>Last 6 months</option><option>Custom range</option></select>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+    <div class="report-card">
+      <div class="report-icon blue">📊</div>
+      <div style="flex:1;">
+        <div class="report-title">Monthly Disruption Summary</div>
+        <div class="report-desc">All disruptions affecting your employees — by line, date, severity, and employee count. Includes TfL incident references.</div>
+        <div class="report-meta">Last generated: 1 June 2025 · PDF &amp; CSV</div>
+      </div>
+      <button class="btn btn-secondary" onclick="toast('Disruption Summary downloaded')">⬇ Download</button>
+    </div>
+    <div class="report-card">
+      <div class="report-icon green">🛡️</div>
+      <div style="flex:1;">
+        <div class="report-title">Claims Register</div>
+        <div class="report-desc">Full record of all claims triggered, amounts paid, verification method, and processing time. AXA-formatted for reconciliation.</div>
+        <div class="report-meta">Last generated: Today · PDF &amp; CSV</div>
+      </div>
+      <button class="btn btn-secondary" onclick="toast('Claims Register downloaded')">⬇ Download</button>
+    </div>
+    <div class="report-card">
+      <div class="report-icon amber">👥</div>
+      <div style="flex:1;">
+        <div class="report-title">Employee Insurance Status</div>
+        <div class="report-desc">Full roster with opt-in status, plan tier, premium, and claim cap per employee. Useful for HR records and benefit audits.</div>
+        <div class="report-meta">Last generated: 3 June 2025 · CSV only</div>
+      </div>
+      <button class="btn btn-secondary" onclick="toast('Insurance Status report downloaded')">⬇ Download</button>
+    </div>
+    <div class="report-card">
+      <div class="report-icon purple">💷</div>
+      <div style="flex:1;">
+        <div class="report-title">Finance &amp; Billing Statement</div>
+        <div class="report-desc">SaaS fees paid, employee premium breakdown, AXA settlement amounts. Formatted for your Finance team and auditors.</div>
+        <div class="report-meta">Last generated: 1 June 2025 · PDF</div>
+      </div>
+      <button class="btn btn-secondary" onclick="toast('Finance Statement downloaded')">⬇ Download</button>
+    </div>
+  </div>
+
+  <!-- SCHEDULED REPORTS -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📅 Scheduled Reports</div>
+      <button class="btn btn-primary" onclick="toast('New schedule created')">+ Add schedule</button>
+    </div>
+    <table>
+      <thead><tr><th>Report</th><th>Frequency</th><th>Recipients</th><th>Format</th><th>Last Sent</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:600;">Monthly Disruption Summary</td><td>1st of each month</td><td>hr-ops@barclays.com</td><td>PDF + CSV</td><td>1 Jun 2025</td><td><span class="badge active">Active</span></td></tr>
+        <tr><td style="font-weight:600;">Weekly Claims Digest</td><td>Every Monday 09:00</td><td>finance@barclays.com</td><td>CSV</td><td>2 Jun 2025</td><td><span class="badge active">Active</span></td></tr>
+        <tr><td style="font-weight:600;">Opt-in Nudge Report</td><td>Every Friday</td><td>hr-ops@barclays.com</td><td>PDF</td><td>31 May 2025</td><td><span class="badge active">Active</span></td></tr>
+        <tr><td style="font-weight:600;">Quarterly Finance Statement</td><td>Quarterly</td><td>cfo@barclays.com</td><td>PDF</td><td>1 Apr 2025</td><td><span class="badge active">Active</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</main>
+</div><!-- /layout -->
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── NAVIGATION ──
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('active'));
+  const screen = document.getElementById('screen-' + name);
+  if (screen) screen.classList.add('active');
+  const item = document.querySelector('[data-screen="' + name + '"]');
+  if (item) item.classList.add('active');
+  document.querySelector('.main').scrollTop = 0;
+}
+
+document.querySelectorAll('.sidebar-item[data-screen]').forEach(item => {
+  item.addEventListener('click', function() {
+    showScreen(this.dataset.screen);
+  });
+});
+
+// ── TOAST ──
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = '✓ ' + msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+// ── EMPLOYEE SEARCH ──
+function filterEmployees(val) {
+  if (!val) return;
+  const rows = document.querySelectorAll('#employeeRoster tbody tr');
+  rows.forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(val.toLowerCase()) ? '' : 'none';
+  });
+}
+
+// ── CLAIMS FILTER ──
+function setClaimsFilter(type, btn) {
+  document.querySelectorAll('#screen-claims .filter-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+
+</body>
+</html>

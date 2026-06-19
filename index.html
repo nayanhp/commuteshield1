@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CommuteShield — Prototype</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0D2B45;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .container {
+    text-align: center;
+    padding: 40px 24px;
+  }
+  .logo-mark {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #00C9A7, #0080FF);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 800; color: white;
+    margin: 0 auto 20px;
+  }
+  h1 { color: white; font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+  h1 span { color: #00C9A7; }
+  .subtitle { color: #6a8aaa; font-size: 15px; margin-bottom: 48px; }
+  .badge {
+    display: inline-block;
+    background: #1e4a7a;
+    color: #00C9A7;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 32px;
+  }
+  .cards {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .card {
+    background: #0d1f33;
+    border: 1px solid #1e3a5a;
+    border-radius: 16px;
+    padding: 32px 28px;
+    width: 260px;
+    text-decoration: none;
+    transition: transform 0.15s, border-color 0.15s;
+    display: block;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: #00C9A7;
+  }
+  .card-icon { font-size: 36px; margin-bottom: 16px; }
+  .card-title { color: white; font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+  .card-desc { color: #6a8aaa; font-size: 13px; line-height: 1.5; }
+  .card-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 20px;
+    color: #00C9A7;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .footer {
+    margin-top: 48px;
+    color: #3a5a7a;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo-mark">CS</div>
+  <h1>Commute<span>Shield</span></h1>
+  <p class="subtitle">Commute insurance, reimagined for modern teams</p>
+  <div class="badge">🔒 Design Prototype — User Testing</div>
+
+  <div class="cards">
+    <a class="card" href="employer_dashboard.html">
+      <div class="card-icon">🖥️</div>
+      <div class="card-title">HR Dashboard</div>
+      <div class="card-desc">Employer-facing portal for managing team coverage, claims, and risk insights.</div>
+      <div class="card-cta">Open dashboard →</div>
+    </a>
+    <a class="card" href="employee_app.html">
+      <div class="card-icon">📱</div>
+      <div class="card-title">Employee App</div>
+      <div class="card-desc">Mobile experience for employees to track their commute coverage and file claims.</div>
+      <div class="card-cta">Open app →</div>
+    </a>
+    <a class="card" href="solution_demo.html">
+      <div class="card-icon">▶️</div>
+      <div class="card-title">Solution Demo</div>
+      <div class="card-desc">Full walkthrough of the CommuteShield concept and product flow.</div>
+      <div class="card-cta">View demo →</div>
+    </a>
+  </div>
+
+  <div class="footer">Imperial College London · Design Thinking · Sem 3</div>
+</div>
+</body>
+</html>

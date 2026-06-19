@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>CommuteShield — Employee App</title>
+<style>
+:root {
+  --navy: #0D2B45;
+  --navy2: #0d1f33;
+  --teal: #00C9A7;
+  --teal-dim: #00a88a;
+  --red: #e53935;
+  --amber: #f57c00;
+  --green: #00897b;
+  --white: #ffffff;
+  --grey1: #f1f4f8;
+  --grey2: #e4edf6;
+  --grey3: #8fa5be;
+  --text: #1a2535;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: #1a1a2e;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+}
+
+/* PHONE SHELL */
+.phone-shell {
+  width: 393px; height: 852px;
+  background: #f1f4f8;
+  border-radius: 50px;
+  box-shadow: 0 0 0 10px #222, 0 30px 80px rgba(0,0,0,0.7);
+  overflow: hidden;
+  position: relative;
+  display: flex; flex-direction: column;
+}
+
+/* STATUS BAR */
+.status-bar {
+  background: var(--navy);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 28px 10px;
+  font-size: 12px; font-weight: 600; color: white; flex-shrink: 0;
+}
+.status-time { font-size: 15px; font-weight: 700; }
+.status-icons { display: flex; gap: 5px; align-items: center; font-size: 12px; }
+
+/* SCROLL AREA */
+.screen-area {
+  flex: 1; overflow-y: auto; overflow-x: hidden;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+.screen-area::-webkit-scrollbar { display: none; }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  background: white;
+  border-top: 1px solid #e4edf6;
+  display: flex; align-items: center;
+  padding: 8px 0 20px;
+  flex-shrink: 0;
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  cursor: pointer; padding: 4px 0;
+  color: var(--grey3); font-size: 10px; font-weight: 500;
+  transition: color 0.15s;
+}
+.nav-item.active { color: var(--navy); }
+.nav-icon { font-size: 20px; position: relative; }
+.nav-badge {
+  position: absolute; top: -4px; right: -8px;
+  background: var(--red); color: white;
+  border-radius: 8px; padding: 1px 5px; font-size: 9px; font-weight: 700;
+}
+
+/* ═══════════════════════════════════
+   HOME SCREEN
+═══════════════════════════════════ */
+.home-header {
+  background: linear-gradient(170deg, #0D2B45 0%, #0d3b6e 100%);
+  padding: 20px 24px 28px;
+}
+.home-greeting { color: rgba(255,255,255,0.65); font-size: 13px; margin-bottom: 2px; }
+.home-name { color: white; font-size: 20px; font-weight: 700; margin-bottom: 20px; }
+
+/* CARD VISUAL */
+.commute-card {
+  background: linear-gradient(135deg, #00C9A7 0%, #0080FF 60%, #0D2B45 100%);
+  border-radius: 18px;
+  padding: 20px 22px;
+  position: relative; overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  margin-bottom: 16px;
+}
+.commute-card::before {
+  content: ''; position: absolute;
+  top: -40px; right: -40px;
+  width: 160px; height: 160px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+}
+.commute-card::after {
+  content: ''; position: absolute;
+  bottom: -30px; left: -20px;
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+}
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; }
+.card-logo { color: white; font-size: 13px; font-weight: 800; letter-spacing: 0.02em; }
+.card-logo span { color: rgba(255,255,255,0.6); font-weight: 400; }
+.card-tier {
+  background: rgba(255,255,255,0.2);
+  color: white; border-radius: 20px;
+  padding: 3px 10px; font-size: 10px; font-weight: 700; letter-spacing: 0.05em;
+}
+.card-chip {
+  width: 34px; height: 26px;
+  background: linear-gradient(135deg, #FFD700, #FFA000);
+  border-radius: 5px; margin-bottom: 14px;
+}
+.card-number { color: rgba(255,255,255,0.8); font-size: 13px; letter-spacing: 0.15em; margin-bottom: 14px; }
+.card-bottom { display: flex; justify-content: space-between; align-items: flex-end; }
+.card-holder-label { color: rgba(255,255,255,0.5); font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; }
+.card-holder-name { color: white; font-size: 13px; font-weight: 600; margin-top: 2px; }
+.mc-circles { display: flex; }
+.mc-circle {
+  width: 28px; height: 28px; border-radius: 50%;
+  opacity: 0.85;
+}
+.mc-circle:first-child { background: #EB001B; margin-right: -10px; }
+.mc-circle:last-child { background: #F79E1B; }
+
+/* DISRUPTION ALERT ON HOME */
+.disruption-home {
+  background: linear-gradient(135deg, #b71c1c, #c62828);
+  border-radius: 14px; padding: 14px 16px;
+  display: flex; gap: 12px; align-items: flex-start;
+  cursor: pointer;
+}
+.dis-icon { font-size: 20px; flex-shrink: 0; }
+.dis-title { color: white; font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+.dis-body { color: rgba(255,255,255,0.8); font-size: 11px; line-height: 1.4; }
+.dis-action { color: #ffcdd2; font-size: 11px; font-weight: 600; margin-top: 6px; }
+
+/* HOME STATS */
+.home-stats { padding: 20px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stat-card {
+  background: white; border-radius: 14px; padding: 16px;
+  border: 1px solid var(--grey2);
+}
+.stat-label { font-size: 10px; font-weight: 600; color: var(--grey3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+.stat-value { font-size: 26px; font-weight: 800; color: var(--navy); line-height: 1; }
+.stat-sub { font-size: 11px; color: var(--grey3); margin-top: 4px; }
+.stat-sub.green { color: var(--green); font-weight: 600; }
+.stat-sub.red { color: var(--red); font-weight: 600; }
+
+/* HOME RECENT */
+.section-header { padding: 0 24px 12px; display: flex; justify-content: space-between; align-items: center; }
+.section-title { font-size: 15px; font-weight: 700; color: var(--navy); }
+.section-link { font-size: 12px; color: var(--teal); font-weight: 600; cursor: pointer; }
+
+.recent-card {
+  margin: 0 24px 10px;
+  background: white; border-radius: 14px; padding: 14px 16px;
+  border: 1px solid var(--grey2);
+  display: flex; align-items: center; gap: 12px;
+}
+.recent-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+}
+.recent-icon.paid { background: #e0f2f1; }
+.recent-icon.processing { background: #fff8e1; }
+.recent-title { font-size: 13px; font-weight: 600; color: var(--navy); }
+.recent-sub { font-size: 11px; color: var(--grey3); margin-top: 2px; }
+.recent-amount { margin-left: auto; font-size: 14px; font-weight: 700; }
+.recent-amount.green { color: var(--green); }
+.recent-amount.amber { color: var(--amber); }
+
+/* ═══════════════════════════════════
+   CLAIMS SCREEN
+═══════════════════════════════════ */
+.claims-header {
+  background: linear-gradient(170deg, #0D2B45, #0d3b6e);
+  padding: 20px 24px 24px;
+}
+.claims-header h1 { color: white; font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.claims-header p { color: rgba(255,255,255,0.6); font-size: 13px; }
+
+.active-disruption-banner {
+  margin: 16px 24px 0;
+  background: linear-gradient(135deg, #b71c1c, #c62828);
+  border-radius: 14px; padding: 14px 16px;
+}
+.adb-title { color: white; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.adb-body { color: rgba(255,255,255,0.85); font-size: 12px; line-height: 1.4; margin-bottom: 12px; }
+.claim-now-btn {
+  background: white; color: #c62828;
+  border-radius: 10px; padding: 10px 16px;
+  font-size: 13px; font-weight: 700;
+  border: none; width: 100%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+
+.claims-section { padding: 20px 24px 0; }
+.claims-month-label { font-size: 11px; font-weight: 700; color: var(--grey3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+
+.claim-item {
+  background: white; border-radius: 14px; padding: 14px 16px;
+  margin-bottom: 10px; border: 1px solid var(--grey2);
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.claim-dot-col { display: flex; flex-direction: column; align-items: center; padding-top: 4px; }
+.claim-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.claim-dot.paid { background: #43a047; }
+.claim-dot.processing { background: #ff8f00; }
+.claim-dot.rejected { background: #e53935; }
+.claim-line { flex: 1; width: 1px; background: var(--grey2); margin: 4px 0; min-height: 20px; }
+.claim-content { flex: 1; }
+.claim-title { font-size: 13px; font-weight: 600; color: var(--navy); }
+.claim-route { font-size: 11px; color: var(--grey3); margin-top: 2px; }
+.claim-date { font-size: 11px; color: var(--grey3); margin-top: 2px; }
+.claim-right { text-align: right; }
+.claim-amount-lg { font-size: 15px; font-weight: 800; }
+.claim-amount-lg.green { color: var(--green); }
+.claim-amount-lg.amber { color: var(--amber); }
+.claim-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 8px;
+  font-size: 10px; font-weight: 700; margin-top: 4px;
+}
+.claim-badge.paid { background: #e0f2f1; color: #00695c; }
+.claim-badge.processing { background: #fff8e1; color: #e65100; }
+
+.claims-summary-bar {
+  margin: 20px 24px 24px;
+  background: var(--navy);
+  border-radius: 14px; padding: 16px 20px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.csb-label { color: rgba(255,255,255,0.6); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+.csb-value { color: white; font-size: 18px; font-weight: 800; }
+.csb-divider { width: 1px; background: rgba(255,255,255,0.1); height: 36px; }
+
+/* ═══════════════════════════════════
+   INSURANCE SCREEN — NOT OPTED IN
+═══════════════════════════════════ */
+.ins-header-none {
+  background: linear-gradient(170deg, #0D2B45, #0d3b6e);
+  padding: 20px 24px 32px; text-align: center;
+}
+.ins-header-none h1 { color: white; font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.ins-header-none p { color: rgba(255,255,255,0.65); font-size: 13px; line-height: 1.5; }
+.ins-shield-icon {
+  width: 72px; height: 72px; border-radius: 20px;
+  background: linear-gradient(135deg, var(--teal), #0080FF);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; margin: 0 auto 16px;
+}
+
+.benefit-list { padding: 20px 24px; }
+.benefit-item {
+  display: flex; gap: 14px; align-items: flex-start;
+  background: white; border-radius: 14px; padding: 16px;
+  margin-bottom: 10px; border: 1px solid var(--grey2);
+}
+.benefit-icon { font-size: 24px; flex-shrink: 0; }
+.benefit-title { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 3px; }
+.benefit-desc { font-size: 12px; color: var(--grey3); line-height: 1.4; }
+
+.get-covered-btn {
+  margin: 0 24px 12px;
+  background: linear-gradient(135deg, var(--teal), #0080FF);
+  color: white; border: none; border-radius: 14px;
+  padding: 16px; width: calc(100% - 48px);
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.get-covered-note { text-align: center; font-size: 11px; color: var(--grey3); margin-bottom: 24px; padding: 0 24px; }
+
+/* ═══════════════════════════════════
+   AI PACKAGER FLOW
+═══════════════════════════════════ */
+.ai-screen { min-height: 100%; display: flex; flex-direction: column; }
+.ai-header {
+  background: linear-gradient(170deg, #0D2B45, #0d3b6e);
+  padding: 20px 24px 24px;
+}
+.ai-header-top { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.ai-back { color: rgba(255,255,255,0.7); font-size: 20px; cursor: pointer; }
+.ai-header-title { color: white; font-size: 16px; font-weight: 700; }
+.ai-progress-bar { height: 4px; background: rgba(255,255,255,0.15); border-radius: 2px; overflow: hidden; }
+.ai-progress-fill { height: 100%; background: var(--teal); border-radius: 2px; transition: width 0.4s ease; }
+.ai-step-label { color: rgba(255,255,255,0.5); font-size: 11px; margin-top: 8px; }
+
+.ai-body { flex: 1; padding: 28px 24px; }
+.ai-question { font-size: 20px; font-weight: 700; color: var(--navy); margin-bottom: 8px; line-height: 1.3; }
+.ai-subtitle { font-size: 13px; color: var(--grey3); margin-bottom: 24px; line-height: 1.4; }
+
+.ai-input {
+  width: 100%; padding: 14px 16px;
+  border: 2px solid var(--grey2); border-radius: 12px;
+  font-size: 15px; color: var(--navy); background: white;
+  outline: none; transition: border-color 0.15s;
+  font-family: inherit;
+}
+.ai-input:focus { border-color: var(--teal); }
+
+.option-grid { display: grid; gap: 10px; }
+.option-grid.cols2 { grid-template-columns: 1fr 1fr; }
+.option-btn {
+  background: white; border: 2px solid var(--grey2);
+  border-radius: 12px; padding: 14px 12px;
+  cursor: pointer; text-align: center; transition: all 0.15s;
+  font-family: inherit;
+}
+.option-btn:hover, .option-btn.selected {
+  border-color: var(--teal); background: #e0f9f5;
+}
+.option-btn .opt-icon { font-size: 22px; margin-bottom: 6px; }
+.option-btn .opt-label { font-size: 13px; font-weight: 600; color: var(--navy); }
+.option-btn .opt-sub { font-size: 11px; color: var(--grey3); margin-top: 2px; }
+
+.day-selector { display: flex; gap: 8px; }
+.day-btn {
+  flex: 1; background: white; border: 2px solid var(--grey2);
+  border-radius: 12px; padding: 14px 8px;
+  cursor: pointer; text-align: center; transition: all 0.15s;
+  font-family: inherit;
+}
+.day-btn .day-num { font-size: 20px; font-weight: 800; color: var(--navy); }
+.day-btn .day-label { font-size: 10px; color: var(--grey3); margin-top: 2px; }
+.day-btn.selected { border-color: var(--teal); background: #e0f9f5; }
+
+.ai-next-btn {
+  margin-top: 28px;
+  background: var(--navy); color: white;
+  border: none; border-radius: 14px; padding: 16px;
+  width: 100%; font-size: 15px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+  opacity: 0.4; transition: opacity 0.2s;
+}
+.ai-next-btn.enabled { opacity: 1; }
+
+/* CALCULATING SCREEN */
+.calculating-screen {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; min-height: 100%; padding: 40px 24px; text-align: center;
+}
+.calc-spinner {
+  width: 80px; height: 80px; border-radius: 50%;
+  border: 4px solid var(--grey2); border-top-color: var(--teal);
+  animation: spin 0.9s linear infinite; margin-bottom: 24px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.calc-title { font-size: 20px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+.calc-steps { text-align: left; margin-top: 24px; width: 100%; max-width: 280px; }
+.calc-step {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 0; font-size: 13px; color: var(--grey3);
+  border-bottom: 1px solid var(--grey2);
+}
+.calc-step:last-child { border-bottom: none; }
+.calc-step.done { color: var(--green); }
+.calc-step .cs-icon { font-size: 16px; }
+
+/* AI RESULT SCREEN */
+.result-screen { padding: 24px; }
+.result-header { text-align: center; margin-bottom: 24px; }
+.result-check {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--teal), #0080FF);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; margin: 0 auto 16px;
+}
+.result-title { font-size: 20px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+.result-sub { font-size: 13px; color: var(--grey3); line-height: 1.5; }
+
+.plan-card {
+  background: linear-gradient(135deg, #0D2B45, #0d3b6e);
+  border-radius: 18px; padding: 20px 22px; margin-bottom: 16px;
+}
+.plan-card-label { color: rgba(255,255,255,0.5); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+.plan-card-name { color: white; font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+.plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.plan-stat { background: rgba(255,255,255,0.08); border-radius: 12px; padding: 12px; }
+.plan-stat-label { color: rgba(255,255,255,0.5); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+.plan-stat-value { color: white; font-size: 20px; font-weight: 800; }
+.plan-stat-sub { color: rgba(255,255,255,0.5); font-size: 10px; margin-top: 2px; }
+.risk-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700;
+  background: rgba(245,124,0,0.2); color: #ffb74d; margin-top: 12px;
+}
+
+.confirm-btn {
+  background: linear-gradient(135deg, var(--teal), #0080FF);
+  color: white; border: none; border-radius: 14px;
+  padding: 16px; width: 100%; font-size: 15px; font-weight: 700;
+  cursor: pointer; font-family: inherit; margin-bottom: 10px;
+}
+.decline-btn {
+  background: transparent; border: none; color: var(--grey3);
+  font-size: 13px; cursor: pointer; width: 100%; padding: 8px;
+  font-family: inherit;
+}
+
+/* ═══════════════════════════════════
+   OPTED-IN INSURANCE SCREEN
+═══════════════════════════════════ */
+.opted-header {
+  background: linear-gradient(170deg, #0D2B45, #0d3b6e);
+  padding: 20px 24px 28px;
+}
+.opted-header h1 { color: white; font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.opted-header p { color: rgba(255,255,255,0.6); font-size: 13px; }
+
+.plan-summary-card {
+  margin: -1px 24px 0;
+  background: linear-gradient(135deg, #00C9A7, #0080FF);
+  border-radius: 18px; padding: 20px 22px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+}
+.psc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+.psc-plan-name { color: white; font-size: 13px; font-weight: 700; opacity: 0.85; }
+.psc-active { background: rgba(255,255,255,0.2); color: white; border-radius: 20px; padding: 3px 10px; font-size: 10px; font-weight: 700; }
+.psc-amount { color: white; font-size: 36px; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+.psc-amount-sub { color: rgba(255,255,255,0.7); font-size: 12px; margin-bottom: 16px; }
+.psc-row { display: flex; gap: 8px; }
+.psc-chip {
+  background: rgba(255,255,255,0.18); color: white;
+  border-radius: 10px; padding: 6px 12px; font-size: 11px; font-weight: 600;
+  display: flex; align-items: center; gap: 5px;
+}
+
+/* DISRUPTION ACTIVE BANNER (on opted-in screen) */
+.disruption-claim-card {
+  margin: 16px 24px 0;
+  border-radius: 16px; overflow: hidden;
+  border: 2px solid #e53935;
+}
+.dcc-top {
+  background: linear-gradient(135deg, #b71c1c, #c62828);
+  padding: 14px 16px;
+}
+.dcc-title { color: white; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.dcc-sub { color: rgba(255,255,255,0.8); font-size: 12px; }
+.dcc-bottom { background: white; padding: 14px 16px; }
+.dcc-breakdown { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.dcc-row { display: flex; justify-content: space-between; align-items: center; }
+.dcc-label { font-size: 12px; color: var(--grey3); }
+.dcc-value { font-size: 12px; font-weight: 600; color: var(--navy); }
+.dcc-total-row { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid var(--grey2); }
+.dcc-total-label { font-size: 14px; font-weight: 700; color: var(--navy); }
+.dcc-total-amount { font-size: 20px; font-weight: 900; color: var(--green); }
+.request-claim-btn {
+  background: var(--red); color: white; border: none;
+  border-radius: 12px; padding: 14px; width: 100%;
+  font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit;
+}
+
+/* CLAIM SUBMITTED SUCCESS */
+.claim-success {
+  margin: 16px 24px 0;
+  background: white; border-radius: 16px; padding: 24px;
+  border: 2px solid var(--green); text-align: center;
+}
+.claim-success-icon { font-size: 40px; margin-bottom: 12px; }
+.claim-success-title { font-size: 16px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+.claim-success-sub { font-size: 13px; color: var(--grey3); line-height: 1.5; }
+.claim-success-amount { font-size: 32px; font-weight: 900; color: var(--green); margin: 12px 0; }
+.claim-success-eta { background: #e0f2f1; color: #00695c; border-radius: 10px; padding: 8px 16px; font-size: 12px; font-weight: 600; display: inline-block; }
+
+.coverage-details { margin: 16px 24px 0; }
+.coverage-item {
+  background: white; border-radius: 14px; padding: 14px 16px;
+  margin-bottom: 10px; border: 1px solid var(--grey2);
+  display: flex; align-items: center; gap: 12px;
+}
+.coverage-icon { font-size: 20px; width: 36px; text-align: center; flex-shrink: 0; }
+.coverage-title { font-size: 13px; font-weight: 600; color: var(--navy); }
+.coverage-sub { font-size: 11px; color: var(--grey3); margin-top: 2px; }
+
+.optout-section { padding: 12px 24px 24px; text-align: center; }
+.optout-btn {
+  background: transparent; border: none; color: #c0ccd8;
+  font-size: 12px; cursor: pointer; font-family: inherit;
+  text-decoration: underline;
+}
+
+/* ═══════════════════════════════════
+   CLAIM REQUEST OVERLAY
+═══════════════════════════════════ */
+.overlay {
+  position: absolute; inset: 0;
+  background: rgba(13,27,69,0.7);
+  z-index: 100; display: none;
+  align-items: flex-end;
+}
+.overlay.show { display: flex; }
+.bottom-sheet {
+  background: white; border-radius: 24px 24px 0 0;
+  padding: 0 0 32px; width: 100%;
+  animation: slideUp 0.3s ease;
+  max-height: 90%;
+  overflow-y: auto;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.bs-handle { width: 40px; height: 4px; background: var(--grey2); border-radius: 2px; margin: 12px auto 20px; }
+.bs-title { font-size: 18px; font-weight: 700; color: var(--navy); padding: 0 24px 4px; }
+.bs-sub { font-size: 13px; color: var(--grey3); padding: 0 24px 20px; }
+
+.bs-claim-amount {
+  margin: 0 24px 20px;
+  background: var(--grey1); border-radius: 14px; padding: 16px 20px;
+}
+.bs-amount-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.bs-amount-label { font-size: 12px; color: var(--grey3); }
+.bs-amount-value { font-size: 12px; font-weight: 600; color: var(--navy); }
+.bs-amount-total { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--grey2); }
+.bs-total-label { font-size: 14px; font-weight: 700; color: var(--navy); }
+.bs-total-value { font-size: 22px; font-weight: 900; color: var(--green); }
+
+.bs-note { margin: 0 24px 20px; background: #e0f9f5; border-radius: 12px; padding: 12px 16px; font-size: 12px; color: #00695c; line-height: 1.5; }
+
+.bs-confirm-btn {
+  margin: 0 24px 10px;
+  background: var(--green); color: white; border: none;
+  border-radius: 14px; padding: 16px; width: calc(100% - 48px);
+  font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit;
+}
+.bs-cancel-btn {
+  display: block; text-align: center; padding: 8px 24px;
+  color: var(--grey3); font-size: 13px; cursor: pointer;
+}
+
+/* ═══════════════════════════════════
+   PROFILE SCREEN
+═══════════════════════════════════ */
+.profile-header {
+  background: linear-gradient(170deg, #0D2B45, #0d3b6e);
+  padding: 20px 24px 32px; text-align: center;
+}
+.profile-avatar {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--teal), #0080FF);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; font-weight: 700; color: white;
+  margin: 0 auto 12px;
+}
+.profile-name { color: white; font-size: 18px; font-weight: 700; }
+.profile-role { color: rgba(255,255,255,0.6); font-size: 13px; margin-top: 3px; }
+.profile-company { color: rgba(255,255,255,0.5); font-size: 12px; margin-top: 2px; }
+
+.profile-list { padding: 20px 24px 0; }
+.profile-section-title { font-size: 11px; font-weight: 700; color: var(--grey3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+.profile-item {
+  background: white; border-radius: 14px; padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 8px; border: 1px solid var(--grey2);
+  cursor: pointer;
+}
+.profile-item-icon { font-size: 18px; width: 32px; text-align: center; flex-shrink: 0; }
+.profile-item-label { font-size: 13px; font-weight: 500; color: var(--navy); flex: 1; }
+.profile-item-value { font-size: 12px; color: var(--grey3); }
+.profile-item-chevron { color: var(--grey2); font-size: 14px; }
+
+/* UTILITY */
+.hidden { display: none !important; }
+.pb24 { padding-bottom: 24px; }
+</style>
+</head>
+<body>
+
+<div class="phone-shell">
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <div class="status-time">9:41</div>
+    <div class="status-icons">
+      <span>●●●●</span>
+      <span>WiFi</span>
+      <span>🔋</span>
+    </div>
+  </div>
+
+  <!-- SCROLL AREA -->
+  <div class="screen-area" id="screenArea">
+
+    <!-- ══════════ HOME SCREEN ══════════ -->
+    <div id="screen-home">
+      <div class="home-header">
+        <div class="home-greeting">Good morning,</div>
+        <div class="home-name">Sarah 👋</div>
+
+        <!-- CARD -->
+        <div class="commute-card">
+          <div class="card-top">
+            <div class="card-logo">Commute<span>Shield</span></div>
+            <div class="card-tier">SILVER</div>
+          </div>
+          <div class="card-chip"></div>
+          <div class="card-number">5412  ••••  ••••  7834</div>
+          <div class="card-bottom">
+            <div>
+              <div class="card-holder-label">Cardholder</div>
+              <div class="card-holder-name">SARAH MENSAH</div>
+            </div>
+            <div class="mc-circles">
+              <div class="mc-circle"></div>
+              <div class="mc-circle"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DISRUPTION ALERT -->
+        <div class="disruption-home" onclick="switchTab('claims')">
+          <div class="dis-icon">⚠️</div>
+          <div>
+            <div class="dis-title">District line — Severe Delay</div>
+            <div class="dis-body">Signal failure at Aldgate East. Your route is affected. Your claim has been automatically triggered.</div>
+            <div class="dis-action">View claim details →</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="home-stats">
+        <div class="stat-card">
+          <div class="stat-label">Claimed this month</div>
+          <div class="stat-value">£18</div>
+          <div class="stat-sub green">✓ Paid today</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total saved</div>
+          <div class="stat-value">£84</div>
+          <div class="stat-sub">across 6 claims</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Coverage</div>
+          <div class="stat-value">£18</div>
+          <div class="stat-sub">per disruption cap</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Premium</div>
+          <div class="stat-value">£9</div>
+          <div class="stat-sub">per month</div>
+        </div>
+      </div>
+
+      <!-- RECENT ACTIVITY -->
+      <div class="section-header">
+        <div class="section-title">Recent Claims</div>
+        <div class="section-link" onclick="switchTab('claims')">See all</div>
+      </div>
+
+      <div class="recent-card">
+        <div class="recent-icon paid">✅</div>
+        <div>
+          <div class="recent-title">District line disruption</div>
+          <div class="recent-sub">Today · Signal failure</div>
+        </div>
+        <div class="recent-amount green">+£18.00</div>
+      </div>
+      <div class="recent-card">
+        <div class="recent-icon paid">✅</div>
+        <div>
+          <div class="recent-title">District line disruption</div>
+          <div class="recent-sub">14 May · Overrun works</div>
+        </div>
+        <div class="recent-amount green">+£18.00</div>
+      </div>
+      <div class="recent-card" style="margin-bottom:24px;">
+        <div class="recent-icon processing">⏳</div>
+        <div>
+          <div class="recent-title">Circle line disruption</div>
+          <div class="recent-sub">3 May · Track fault</div>
+        </div>
+        <div class="recent-amount green">+£14.00</div>
+      </div>
+    </div>
+
+    <!-- ══════════ CLAIMS SCREEN ══════════ -->
+    <div id="screen-claims" class="hidden pb24">
+      <div class="claims-header">
+        <h1>My Claims</h1>
+        <p>All disruption claims · auto-triggered by your card</p>
+      </div>
+
+      <!-- ACTIVE DISRUPTION BANNER -->
+      <div class="active-disruption-banner" style="margin:16px 24px 0;">
+        <div class="adb-title">⚠️ Active disruption on your route</div>
+        <div class="adb-body">District line — Severe Delay since 07:52. Signal failure at Aldgate East. Your claim for today has been auto-triggered. No action needed.</div>
+      </div>
+
+      <!-- CLAIM SUBMITTED SUCCESS STATE (shown after request) -->
+      <div id="claimSuccess" class="hidden">
+        <div class="claim-success" style="margin:16px 24px 0;">
+          <div class="claim-success-icon">✅</div>
+          <div class="claim-success-title">Claim submitted!</div>
+          <div class="claim-success-amount">£18.00</div>
+          <div class="claim-success-sub">Your claim has been processed and will be credited to your account within 2 hours.</div>
+          <br>
+          <span class="claim-success-eta">Expected by 11:30 today</span>
+        </div>
+      </div>
+
+      <div class="claims-section">
+        <div class="claims-month-label">June 2025</div>
+
+        <div class="claim-item">
+          <div class="claim-dot-col">
+            <div class="claim-dot paid"></div>
+            <div class="claim-line"></div>
+          </div>
+          <div class="claim-content">
+            <div class="claim-title">District line — Severe Delay</div>
+            <div class="claim-route">Ealing Broadway → Canary Wharf</div>
+            <div class="claim-date">Today, 07:52 · Signal failure at Aldgate East</div>
+          </div>
+          <div class="claim-right">
+            <div class="claim-amount-lg green">£18.00</div>
+            <div class="claim-badge paid">Paid</div>
+          </div>
+        </div>
+
+        <div class="claims-month-label" style="margin-top:16px;">May 2025</div>
+
+        <div class="claim-item">
+          <div class="claim-dot-col">
+            <div class="claim-dot paid"></div>
+            <div class="claim-line"></div>
+          </div>
+          <div class="claim-content">
+            <div class="claim-title">District line — Part Suspension</div>
+            <div class="claim-route">Ealing Broadway → Canary Wharf</div>
+            <div class="claim-date">14 May · Overrun engineering works</div>
+          </div>
+          <div class="claim-right">
+            <div class="claim-amount-lg green">£18.00</div>
+            <div class="claim-badge paid">Paid</div>
+          </div>
+        </div>
+
+        <div class="claim-item">
+          <div class="claim-dot-col">
+            <div class="claim-dot paid"></div>
+            <div class="claim-line"></div>
+          </div>
+          <div class="claim-content">
+            <div class="claim-title">Circle line — Minor Delay</div>
+            <div class="claim-route">Ealing Broadway → Tower Hill</div>
+            <div class="claim-date">3 May · Track fault near Paddington</div>
+          </div>
+          <div class="claim-right">
+            <div class="claim-amount-lg green">£14.00</div>
+            <div class="claim-badge paid">Paid</div>
+          </div>
+        </div>
+
+        <div class="claims-month-label" style="margin-top:16px;">April 2025</div>
+
+        <div class="claim-item">
+          <div class="claim-dot-col">
+            <div class="claim-dot paid"></div>
+          </div>
+          <div class="claim-content">
+            <div class="claim-title">District line — Severe Delay</div>
+            <div class="claim-route">Ealing Broadway → Canary Wharf</div>
+            <div class="claim-date">28 Apr · Person on track</div>
+          </div>
+          <div class="claim-right">
+            <div class="claim-amount-lg green">£18.00</div>
+            <div class="claim-badge paid">Paid</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="claims-summary-bar">
+        <div>
+          <div class="csb-label">Total received</div>
+          <div class="csb-value">£84.00</div>
+        </div>
+        <div class="csb-divider"></div>
+        <div>
+          <div class="csb-label">Total paid in</div>
+          <div class="csb-value">£63.00</div>
+        </div>
+        <div class="csb-divider"></div>
+        <div>
+          <div class="csb-label">Net benefit</div>
+          <div class="csb-value" style="color:#00C9A7;">+£21</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ INSURANCE — NOT OPTED IN ══════════ -->
+    <div id="screen-insurance-none" class="hidden pb24">
+      <div class="ins-header-none">
+        <div class="ins-shield-icon">🛡️</div>
+        <h1>CommuteShield Insurance</h1>
+        <p>Get automatic payouts every time TfL disrupts your commute. No forms, no calls — your card does the work.</p>
+      </div>
+
+      <div class="benefit-list">
+        <div class="benefit-item">
+          <div class="benefit-icon">⚡</div>
+          <div>
+            <div class="benefit-title">Automatic — no claim needed</div>
+            <div class="benefit-desc">Your card detects the disruption via TfL data. The payout triggers without you lifting a finger.</div>
+          </div>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">🎯</div>
+          <div>
+            <div class="benefit-title">Personalised to your commute</div>
+            <div class="benefit-desc">Our AI packages your coverage based on your route, distance, and disruption history. You pay only for what you need.</div>
+          </div>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">💷</div>
+          <div>
+            <div class="benefit-title">Proportional payouts</div>
+            <div class="benefit-desc">Longer commute = higher cap. From £8 to £30 per disruption, matched to your actual journey cost.</div>
+          </div>
+        </div>
+        <div class="benefit-item">
+          <div class="benefit-icon">🔒</div>
+          <div>
+            <div class="benefit-title">Underwritten by AXA UK</div>
+            <div class="benefit-desc">CommuteShield is the platform; AXA holds the insurance licence. Your coverage is fully regulated.</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="get-covered-btn" onclick="startAIFlow()">
+        ✨ Get my personalised quote
+      </button>
+      <div class="get-covered-note">Takes 60 seconds · No card required · Cancel anytime</div>
+    </div>
+
+    <!-- ══════════ AI PACKAGER FLOW ══════════ -->
+    <div id="screen-ai-flow" class="hidden">
+
+      <!-- STEP 1: Home Station -->
+      <div id="ai-step-1" class="ai-screen">
+        <div class="ai-header">
+          <div class="ai-header-top">
+            <div class="ai-back" onclick="goBack()">←</div>
+            <div class="ai-header-title">Personalise your coverage</div>
+          </div>
+          <div class="ai-progress-bar"><div class="ai-progress-fill" style="width:20%"></div></div>
+          <div class="ai-step-label">Step 1 of 5</div>
+        </div>
+        <div class="ai-body">
+          <div class="ai-question">Where do you usually board?</div>
+          <div class="ai-subtitle">Your home station helps us understand how far you travel and which lines you depend on.</div>
+          <input class="ai-input" id="inp-station" type="text" placeholder="e.g. Ealing Broadway" oninput="checkStep1()">
+          <button class="ai-next-btn" id="btn-step1" onclick="goStep(2)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Work Station -->
+      <div id="ai-step-2" class="ai-screen hidden">
+        <div class="ai-header">
+          <div class="ai-header-top">
+            <div class="ai-back" onclick="goStep(1)">←</div>
+            <div class="ai-header-title">Personalise your coverage</div>
+          </div>
+          <div class="ai-progress-bar"><div class="ai-progress-fill" style="width:40%"></div></div>
+          <div class="ai-step-label">Step 2 of 5</div>
+        </div>
+        <div class="ai-body">
+          <div class="ai-question">Where do you work?</div>
+          <div class="ai-subtitle">Your destination helps us calculate your journey distance and typical travel time.</div>
+          <input class="ai-input" id="inp-dest" type="text" placeholder="e.g. Canary Wharf" oninput="checkStep2()">
+          <button class="ai-next-btn" id="btn-step2" onclick="goStep(3)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Days per week -->
+      <div id="ai-step-3" class="ai-screen hidden">
+        <div class="ai-header">
+          <div class="ai-header-top">
+            <div class="ai-back" onclick="goStep(2)">←</div>
+            <div class="ai-header-title">Personalise your coverage</div>
+          </div>
+          <div class="ai-progress-bar"><div class="ai-progress-fill" style="width:60%"></div></div>
+          <div class="ai-step-label">Step 3 of 5</div>
+        </div>
+        <div class="ai-body">
+          <div class="ai-question">How many days a week do you commute?</div>
+          <div class="ai-subtitle">This sets how often you're exposed to disruption risk, which affects your premium.</div>
+          <div class="day-selector">
+            <button class="day-btn" onclick="selectDay(1, this)"><div class="day-num">1</div><div class="day-label">day</div></button>
+            <button class="day-btn" onclick="selectDay(2, this)"><div class="day-num">2</div><div class="day-label">days</div></button>
+            <button class="day-btn" onclick="selectDay(3, this)"><div class="day-num">3</div><div class="day-label">days</div></button>
+            <button class="day-btn" onclick="selectDay(4, this)"><div class="day-num">4</div><div class="day-label">days</div></button>
+            <button class="day-btn" onclick="selectDay(5, this)"><div class="day-num">5</div><div class="day-label">days</div></button>
+          </div>
+          <button class="ai-next-btn" id="btn-step3" onclick="goStep(4)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: Travel time -->
+      <div id="ai-step-4" class="ai-screen hidden">
+        <div class="ai-header">
+          <div class="ai-header-top">
+            <div class="ai-back" onclick="goStep(3)">←</div>
+            <div class="ai-header-title">Personalise your coverage</div>
+          </div>
+          <div class="ai-progress-bar"><div class="ai-progress-fill" style="width:80%"></div></div>
+          <div class="ai-step-label">Step 4 of 5</div>
+        </div>
+        <div class="ai-body">
+          <div class="ai-question">When do you usually travel?</div>
+          <div class="ai-subtitle">Peak hours on busy lines carry higher disruption risk — this helps price your plan accurately.</div>
+          <div class="option-grid">
+            <button class="option-btn" onclick="selectOpt(this, 'time')">
+              <div class="opt-icon">🌅</div>
+              <div class="opt-label">7–8am</div>
+              <div class="opt-sub">Early peak</div>
+            </button>
+            <button class="option-btn" onclick="selectOpt(this, 'time')">
+              <div class="opt-icon">🏙️</div>
+              <div class="opt-label">8–9am</div>
+              <div class="opt-sub">Peak rush</div>
+            </button>
+            <button class="option-btn" onclick="selectOpt(this, 'time')">
+              <div class="opt-icon">☕</div>
+              <div class="opt-label">9–10am</div>
+              <div class="opt-sub">Late start</div>
+            </button>
+            <button class="option-btn" onclick="selectOpt(this, 'time')">
+              <div class="opt-icon">🌀</div>
+              <div class="opt-label">Flexible</div>
+              <div class="opt-sub">Varies</div>
+            </button>
+          </div>
+          <button class="ai-next-btn" id="btn-step4" onclick="goStep(5)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 5: Past disruptions -->
+      <div id="ai-step-5" class="ai-screen hidden">
+        <div class="ai-header">
+          <div class="ai-header-top">
+            <div class="ai-back" onclick="goStep(4)">←</div>
+            <div class="ai-header-title">Personalise your coverage</div>
+          </div>
+          <div class="ai-progress-bar"><div class="ai-progress-fill" style="width:100%"></div></div>
+          <div class="ai-step-label">Step 5 of 5</div>
+        </div>
+        <div class="ai-body">
+          <div class="ai-question">How often does your commute get disrupted?</div>
+          <div class="ai-subtitle">This helps us validate our TfL data estimate and gives you a more accurate quote.</div>
+          <div class="option-grid">
+            <button class="option-btn" onclick="selectOpt(this, 'freq')">
+              <div class="opt-icon">😤</div>
+              <div class="opt-label">Very often</div>
+              <div class="opt-sub">Weekly+</div>
+            </button>
+            <button class="option-btn" onclick="selectOpt(this, 'freq')">
+              <div class="opt-icon">😒</div>
+              <div class="opt-label">Often</div>
+              <div class="opt-sub">A few times/month</div>
+            </button>
+            <button class="option-btn" onclick="selectOpt(this, 'freq')">
+              <div class="opt-icon">🙂</div>
+              <div class="opt-label">Sometimes</div>
+              <div class="opt-sub">Monthly</div>
+            </button>
+            <button class="option-btn" onclick="selectOpt(this, 'freq')">
+              <div class="opt-icon">😌</div>
+              <div class="opt-label">Rarely</div>
+              <div class="opt-sub">A few times/year</div>
+            </button>
+          </div>
+          <button class="ai-next-btn" id="btn-step5" onclick="startCalculating()">Calculate my plan →</button>
+        </div>
+      </div>
+
+      <!-- CALCULATING -->
+      <div id="ai-calculating" class="hidden">
+        <div class="calculating-screen">
+          <div class="calc-spinner"></div>
+          <div class="calc-title">Calculating your plan…</div>
+          <div style="color:var(--grey3);font-size:13px;">Our AI is crunching your commute data</div>
+          <div class="calc-steps">
+            <div class="calc-step done" id="cs1"><span class="cs-icon">✅</span> Analysing route: Ealing → Canary Wharf</div>
+            <div class="calc-step done" id="cs2"><span class="cs-icon">✅</span> Checking District line disruption history</div>
+            <div class="calc-step" id="cs3"><span class="cs-icon">⏳</span> Calculating claim cap by journey distance</div>
+            <div class="calc-step" id="cs4"><span class="cs-icon">⏳</span> Pricing your monthly premium</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULT -->
+      <div id="ai-result" class="hidden pb24">
+        <div class="result-screen">
+          <div class="result-header">
+            <div class="result-check">✓</div>
+            <div class="result-title">Your plan is ready</div>
+            <div class="result-sub">Based on your commute from Ealing Broadway to Canary Wharf on the District line, 5 days a week.</div>
+          </div>
+
+          <div class="plan-card">
+            <div class="plan-card-label">CommuteShield</div>
+            <div class="plan-card-name">District Line Commuter · Silver Plan</div>
+            <div class="plan-grid">
+              <div class="plan-stat">
+                <div class="plan-stat-label">Monthly premium</div>
+                <div class="plan-stat-value">£9</div>
+                <div class="plan-stat-sub">billed monthly · cancel anytime</div>
+              </div>
+              <div class="plan-stat">
+                <div class="plan-stat-label">Claim cap</div>
+                <div class="plan-stat-value">£18</div>
+                <div class="plan-stat-sub">per verified disruption</div>
+              </div>
+              <div class="plan-stat">
+                <div class="plan-stat-label">Route risk</div>
+                <div class="plan-stat-value">Medium</div>
+                <div class="plan-stat-sub">~3 incidents / month</div>
+              </div>
+              <div class="plan-stat">
+                <div class="plan-stat-label">Underwritten by</div>
+                <div class="plan-stat-value" style="font-size:14px;">AXA UK</div>
+                <div class="plan-stat-sub">FCA authorised</div>
+              </div>
+            </div>
+            <div class="risk-badge">⚡ District line: High disruption frequency</div>
+          </div>
+
+          <div style="background:var(--grey1);border-radius:14px;padding:14px 16px;margin-bottom:16px;font-size:12px;color:var(--grey3);line-height:1.6;">
+            💡 At 3 disruptions/month, you'd receive <strong style="color:var(--navy)">£54/month</strong> in claims on average — against a <strong style="color:var(--navy)">£9 premium</strong>. Net benefit: <strong style="color:var(--green)">+£45/month</strong>.
+          </div>
+
+          <button class="confirm-btn" onclick="confirmOptIn()">✓ Activate my plan — £9/month</button>
+          <button class="decline-btn" onclick="goBack()">Not now</button>
+        </div>
+      </div>
+
+    </div><!-- /ai-flow -->
+
+    <!-- ══════════ INSURANCE — OPTED IN ══════════ -->
+    <div id="screen-insurance-active" class="hidden">
+      <div class="opted-header">
+        <h1>My Insurance</h1>
+        <p>District Line Commuter · Silver Plan</p>
+      </div>
+
+      <!-- PLAN SUMMARY CARD -->
+      <div style="padding:0 24px;margin-top:-1px;">
+        <div class="plan-summary-card">
+          <div class="psc-top">
+            <div class="psc-plan-name">Silver Plan · AXA UK</div>
+            <div class="psc-active">● Active</div>
+          </div>
+          <div class="psc-amount">£18.00</div>
+          <div class="psc-amount-sub">max claim per disruption</div>
+          <div class="psc-row">
+            <div class="psc-chip">💷 £9/mo premium</div>
+            <div class="psc-chip">🛡️ District · Circle</div>
+            <div class="psc-chip">⚡ Auto-trigger</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DISRUPTION ACTIVE → REQUEST CLAIM -->
+      <div id="claimRequestArea">
+        <div class="disruption-claim-card">
+          <div class="dcc-top">
+            <div class="dcc-title">⚠️ Active disruption on your route</div>
+            <div class="dcc-sub">District line — Severe Delay since 07:52 · Signal failure at Aldgate East</div>
+          </div>
+          <div class="dcc-bottom">
+            <div class="dcc-breakdown">
+              <div class="dcc-row">
+                <div class="dcc-label">Journey</div>
+                <div class="dcc-value">Ealing Broadway → Canary Wharf</div>
+              </div>
+              <div class="dcc-row">
+                <div class="dcc-label">Normal journey time</div>
+                <div class="dcc-value">42 min</div>
+              </div>
+              <div class="dcc-row">
+                <div class="dcc-label">Est. delay</div>
+                <div class="dcc-value" style="color:var(--red)">+47 min</div>
+              </div>
+              <div class="dcc-row">
+                <div class="dcc-label">Disruption verified by</div>
+                <div class="dcc-value">TfL API + tap record</div>
+              </div>
+            </div>
+            <div class="dcc-total-row">
+              <div class="dcc-total-label">Your claim amount</div>
+              <div class="dcc-total-amount">£18.00</div>
+            </div>
+            <br>
+            <button class="request-claim-btn" onclick="showClaimSheet()">Request £18.00 claim →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLAIM SUBMITTED STATE -->
+      <div id="claimSubmittedArea" class="hidden" style="margin:16px 24px 0;">
+        <div style="background:white;border-radius:16px;padding:20px;border:2px solid var(--green);text-align:center;">
+          <div style="font-size:36px;margin-bottom:10px;">✅</div>
+          <div style="font-size:16px;font-weight:700;color:var(--navy);margin-bottom:6px;">Claim submitted!</div>
+          <div style="font-size:32px;font-weight:900;color:var(--green);margin:10px 0;">£18.00</div>
+          <div style="font-size:13px;color:var(--grey3);margin-bottom:12px;line-height:1.5;">Credited to your account within 2 hours. No further action needed.</div>
+          <span style="background:#e0f2f1;color:#00695c;border-radius:10px;padding:8px 16px;font-size:12px;font-weight:600;">Expected by 11:30 today</span>
+        </div>
+      </div>
+
+      <!-- COVERAGE DETAILS -->
+      <div style="padding:20px 24px 8px;font-size:14px;font-weight:700;color:var(--navy);">What's covered</div>
+      <div class="coverage-details">
+        <div class="coverage-item">
+          <div class="coverage-icon">🚇</div>
+          <div>
+            <div class="coverage-title">Severe delays (15+ min)</div>
+            <div class="coverage-sub">District, Circle, and connecting lines. Full £18 cap.</div>
+          </div>
+        </div>
+        <div class="coverage-item">
+          <div class="coverage-icon">⚡</div>
+          <div>
+            <div class="coverage-title">Part suspensions</div>
+            <div class="coverage-sub">Route disrupted between your home and work stations. Full cap.</div>
+          </div>
+        </div>
+        <div class="coverage-item">
+          <div class="coverage-icon">🌙</div>
+          <div>
+            <div class="coverage-title">Minor delays (5–15 min)</div>
+            <div class="coverage-sub">Partial payout — proportional to verified delay duration.</div>
+          </div>
+        </div>
+        <div class="coverage-item">
+          <div class="coverage-icon">📅</div>
+          <div>
+            <div class="coverage-title">Claims this month</div>
+            <div class="coverage-sub">1 of 5 max · resets 1 July</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="optout-section">
+        <button class="optout-btn" onclick="optOut()">Cancel insurance plan</button>
+      </div>
+
+    </div><!-- /opted in -->
+
+    <!-- ══════════ PROFILE SCREEN ══════════ -->
+    <div id="screen-profile" class="hidden pb24">
+      <div class="profile-header">
+        <div class="profile-avatar">SM</div>
+        <div class="profile-name">Sarah Mensah</div>
+        <div class="profile-role">Customer Operations</div>
+        <div class="profile-company">Barclays UK · CommuteShield Silver</div>
+      </div>
+
+      <div class="profile-list">
+        <div class="profile-section-title">My Card</div>
+        <div class="profile-item">
+          <div class="profile-item-icon">💳</div>
+          <div class="profile-item-label">Card number</div>
+          <div class="profile-item-value">••7834</div>
+          <div class="profile-item-chevron">›</div>
+        </div>
+        <div class="profile-item">
+          <div class="profile-item-icon">🚇</div>
+          <div class="profile-item-label">Registered route</div>
+          <div class="profile-item-value">Ealing → Canary Wharf</div>
+          <div class="profile-item-chevron">›</div>
+        </div>
+        <div class="profile-item">
+          <div class="profile-item-icon">📊</div>
+          <div class="profile-item-label">Journey history</div>
+          <div class="profile-item-value">142 journeys</div>
+          <div class="profile-item-chevron">›</div>
+        </div>
+
+        <div class="profile-section-title" style="margin-top:20px;">Insurance</div>
+        <div class="profile-item">
+          <div class="profile-item-icon">🛡️</div>
+          <div class="profile-item-label">Plan</div>
+          <div class="profile-item-value" id="profilePlanValue">Not enrolled</div>
+          <div class="profile-item-chevron">›</div>
+        </div>
+        <div class="profile-item">
+          <div class="profile-item-icon">💷</div>
+          <div class="profile-item-label">Premium</div>
+          <div class="profile-item-value" id="profilePremiumValue">—</div>
+          <div class="profile-item-chevron">›</div>
+        </div>
+
+        <div class="profile-section-title" style="margin-top:20px;">Account</div>
+        <div class="profile-item">
+          <div class="profile-item-icon">📧</div>
+          <div class="profile-item-label">Email</div>
+          <div class="profile-item-value">s.mensah@barclays.com</div>
+          <div class="profile-item-chevron">›</div>
+        </div>
+        <div class="profile-item">
+          <div class="profile-item-icon">🔔</div>
+          <div class="profile-item-label">Notifications</div>
+          <div class="profile-item-value">On</div>
+          <div class="profile-item-chevron">›</div>
+        </div>
+        <div class="profile-item">
+          <div class="profile-item-icon">🏢</div>
+          <div class="profile-item-label">Employer</div>
+          <div class="profile-item-value">Barclays UK</div>
+          <div class="profile-item-chevron">›</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /screen-area -->
+
+  <!-- CLAIM BOTTOM SHEET OVERLAY -->
+  <div class="overlay" id="claimOverlay">
+    <div class="bottom-sheet">
+      <div class="bs-handle"></div>
+      <div class="bs-title">Confirm your claim</div>
+      <div class="bs-sub">District line — Severe Delay · 6 June 2025</div>
+
+      <div class="bs-claim-amount">
+        <div class="bs-amount-row">
+          <div class="bs-amount-label">Journey</div>
+          <div class="bs-amount-value">Ealing Broadway → Canary Wharf</div>
+        </div>
+        <div class="bs-amount-row">
+          <div class="bs-amount-label">Disruption type</div>
+          <div class="bs-amount-value">Severe Delay (TfL verified)</div>
+        </div>
+        <div class="bs-amount-row">
+          <div class="bs-amount-label">Delay duration</div>
+          <div class="bs-amount-value">~47 minutes</div>
+        </div>
+        <div class="bs-amount-row">
+          <div class="bs-amount-label">Tap record verified</div>
+          <div class="bs-amount-value" style="color:var(--green);">✓ 07:54 at Ealing Broadway</div>
+        </div>
+        <div class="bs-amount-total">
+          <div class="bs-total-label">Claim amount</div>
+          <div class="bs-total-value">£18.00</div>
+        </div>
+      </div>
+
+      <div class="bs-note">
+        ✓ Your claim has been pre-verified by CommuteShield using your card tap and TfL disruption data. No further proof needed.
+      </div>
+
+      <button class="bs-confirm-btn" onclick="submitClaim()">✓ Confirm — receive £18.00</button>
+      <div class="bs-cancel-btn" onclick="hideClaimSheet()">Cancel</div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="switchTab('home')">
+      <div class="nav-icon">🏠</div>
+      <span>Home</span>
+    </div>
+    <div class="nav-item" id="nav-claims" onclick="switchTab('claims')">
+      <div class="nav-icon">📋 <span class="nav-badge">1</span></div>
+      <span>Claims</span>
+    </div>
+    <div class="nav-item" id="nav-insurance" onclick="switchTab('insurance')">
+      <div class="nav-icon" id="nav-ins-icon">🛡️</div>
+      <span>Insurance</span>
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="switchTab('profile')">
+      <div class="nav-icon">👤</div>
+      <span>Profile</span>
+    </div>
+  </div>
+</div><!-- /phone-shell -->
+
+<script>
+// ─── STATE ───
+let insuranceState = 'none'; // 'none' | 'ai-flow' | 'opted-in'
+let currentTab = 'home';
+let aiCurrentStep = 1;
+let selectedDay = null;
+let selectedTime = null;
+let selectedFreq = null;
+let claimSubmitted = false;
+
+// ─── TAB SWITCHING ───
+function switchTab(tab) {
+  // Hide all screens
+  ['home','claims','profile'].forEach(t => {
+    const el = document.getElementById('screen-' + t);
+    if (el) el.classList.add('hidden');
+  });
+  document.getElementById('screen-insurance-none').classList.add('hidden');
+  document.getElementById('screen-insurance-active').classList.add('hidden');
+  document.getElementById('screen-ai-flow').classList.add('hidden');
+
+  // Update nav
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  currentTab = tab;
+
+  if (tab === 'home') {
+    document.getElementById('screen-home').classList.remove('hidden');
+    document.getElementById('nav-home').classList.add('active');
+  } else if (tab === 'claims') {
+    document.getElementById('screen-claims').classList.remove('hidden');
+    document.getElementById('nav-claims').classList.add('active');
+  } else if (tab === 'insurance') {
+    document.getElementById('nav-insurance').classList.add('active');
+    if (insuranceState === 'none') {
+      document.getElementById('screen-insurance-none').classList.remove('hidden');
+    } else if (insuranceState === 'ai-flow') {
+      document.getElementById('screen-ai-flow').classList.remove('hidden');
+      showAIStep(aiCurrentStep);
+    } else if (insuranceState === 'opted-in') {
+      document.getElementById('screen-insurance-active').classList.remove('hidden');
+    }
+  } else if (tab === 'profile') {
+    document.getElementById('screen-profile').classList.remove('hidden');
+    document.getElementById('nav-profile').classList.add('active');
+  }
+
+  document.getElementById('screenArea').scrollTop = 0;
+}
+
+// ─── AI FLOW ───
+function startAIFlow() {
+  insuranceState = 'ai-flow';
+  aiCurrentStep = 1;
+  document.getElementById('screen-insurance-none').classList.add('hidden');
+  document.getElementById('screen-ai-flow').classList.remove('hidden');
+  showAIStep(1);
+}
+
+function showAIStep(step) {
+  // Hide all steps
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById('ai-step-' + i);
+    if (el) el.classList.add('hidden');
+  }
+  document.getElementById('ai-calculating').classList.add('hidden');
+  document.getElementById('ai-result').classList.add('hidden');
+
+  if (step >= 1 && step <= 5) {
+    document.getElementById('ai-step-' + step).classList.remove('hidden');
+  }
+  aiCurrentStep = step;
+  document.getElementById('screenArea').scrollTop = 0;
+}
+
+function goStep(step) {
+  showAIStep(step);
+}
+
+function goBack() {
+  if (aiCurrentStep > 1) {
+    showAIStep(aiCurrentStep - 1);
+  } else {
+    insuranceState = 'none';
+    switchTab('insurance');
+  }
+}
+
+function checkStep1() {
+  const val = document.getElementById('inp-station').value.trim();
+  const btn = document.getElementById('btn-step1');
+  btn.classList.toggle('enabled', val.length > 1);
+}
+
+function checkStep2() {
+  const val = document.getElementById('inp-dest').value.trim();
+  const btn = document.getElementById('btn-step2');
+  btn.classList.toggle('enabled', val.length > 1);
+}
+
+function selectDay(n, el) {
+  selectedDay = n;
+  document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('btn-step3').classList.add('enabled');
+}
+
+function selectOpt(el, group) {
+  const parent = el.parentElement;
+  parent.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  if (group === 'time') {
+    selectedTime = true;
+    document.getElementById('btn-step4').classList.add('enabled');
+  } else if (group === 'freq') {
+    selectedFreq = true;
+    document.getElementById('btn-step5').classList.add('enabled');
+  }
+}
+
+function startCalculating() {
+  showAIStep(0);
+  document.getElementById('ai-calculating').classList.remove('hidden');
+
+  // Animate calc steps
+  setTimeout(() => {
+    document.getElementById('cs3').classList.add('done');
+    document.getElementById('cs3').innerHTML = '<span class="cs-icon">✅</span> Calculating claim cap by journey distance';
+  }, 1200);
+  setTimeout(() => {
+    document.getElementById('cs4').classList.add('done');
+    document.getElementById('cs4').innerHTML = '<span class="cs-icon">✅</span> Pricing your monthly premium';
+  }, 2200);
+  setTimeout(() => {
+    document.getElementById('ai-calculating').classList.add('hidden');
+    document.getElementById('ai-result').classList.remove('hidden');
+    document.getElementById('screenArea').scrollTop = 0;
+  }, 3200);
+}
+
+function confirmOptIn() {
+  insuranceState = 'opted-in';
+  // Update profile page
+  document.getElementById('profilePlanValue').textContent = 'Silver Plan';
+  document.getElementById('profilePremiumValue').textContent = '£9/month';
+  document.getElementById('nav-ins-icon').textContent = '🛡️';
+  switchTab('insurance');
+}
+
+function optOut() {
+  if (confirm('Cancel your CommuteShield insurance plan? You will lose automatic claim coverage.')) {
+    insuranceState = 'none';
+    document.getElementById('profilePlanValue').textContent = 'Not enrolled';
+    document.getElementById('profilePremiumValue').textContent = '—';
+    switchTab('insurance');
+  }
+}
+
+// ─── CLAIM FLOW ───
+function showClaimSheet() {
+  document.getElementById('claimOverlay').classList.add('show');
+}
+
+function hideClaimSheet() {
+  document.getElementById('claimOverlay').classList.remove('show');
+}
+
+function submitClaim() {
+  hideClaimSheet();
+  claimSubmitted = true;
+
+  // Hide request area, show success
+  document.getElementById('claimRequestArea').classList.add('hidden');
+  document.getElementById('claimSubmittedArea').classList.remove('hidden');
+
+  // Also update claims screen
+  document.getElementById('claimSuccess').classList.remove('hidden');
+}
+
+// Touch support
+document.querySelectorAll('[onclick]').forEach(el => {
+  el.style.cursor = 'pointer';
+  el.addEventListener('touchend', function(e) {
+    e.preventDefault();
+    this.click();
+  });
+});
+</script>
+
+</body>
+</html>
